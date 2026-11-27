@@ -77,7 +77,7 @@ class EventListenerTest {
 
   @Test
   void leaseCreation_createsActivityAfterCommit(){
-    LeaseActivityEvent leaseActivityEvent = new LeaseActivityEvent(UUID.randomUUID(), Activity.LEASE_PHOTOS_UPLOADED.getLabel(), "description");
+    LeaseActivityEvent leaseActivityEvent = new LeaseActivityEvent(UUID.randomUUID(), UUID.randomUUID(), Activity.LEASE_PHOTOS_UPLOADED, "description");
     tx.executeWithoutResult(_ -> publisher.publishEvent(leaseActivityEvent));
     verify(activityService).createLeaseActivity(leaseActivityEvent);
   }

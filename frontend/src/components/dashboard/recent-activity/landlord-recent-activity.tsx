@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, Inbox } from "lucide-react";
-import { getLandlordRecentActivity } from "@/lib/api/landlord";
+import { getLandlordRecentActivity } from "@/lib/api/user";
 import { LeaseActivity } from "@/lib/api/landlord";
 import { RecentActivityCard } from "./recent-activity-card";
 import { RecentActivitySkeleton } from "./recent-activity-skeleton";

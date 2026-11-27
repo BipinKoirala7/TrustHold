@@ -1,10 +1,10 @@
 package com.trusthold.user.service;
 
 import com.trusthold.auth.model.AuthUser;
-import com.trusthold.shared.exception.AuthException;
 import com.trusthold.shared.Guard;
-import com.trusthold.shared.exception.UserException;
 import com.trusthold.shared.exception.AppException;
+import com.trusthold.shared.exception.AuthException;
+import com.trusthold.shared.exception.UserException;
 import com.trusthold.user.dtos.PublicUserDto;
 import com.trusthold.user.dtos.UpdateUserDto;
 import com.trusthold.user.model.Role;
@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -119,6 +120,10 @@ public class UserService {
 
   public Optional<User> getUserByIdOrNull(UUID userId) {
     return userRepository.findById(userId);
+  }
+
+  public List<User> getAllUsersById(List<UUID> userIds) {
+    return userRepository.findAllById(userIds);
   }
 
   /** @throws AppException if no user has this email */

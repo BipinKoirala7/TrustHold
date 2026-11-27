@@ -23,10 +23,4 @@ public class LandlordController {
   public ApiResponse<LandlordDashboardSummaryDto> getLandlordStats(@AuthenticationPrincipal AuthUser authUser) {
     return ApiResponse.success(landlordService.getLandlordDashboardStatsSummary(authUser));
   }
-
-  // TODO: This is a reusable so use the same for the tenant
-  @GetMapping("recent-activity")
-  public ApiResponse<Object> getRecentActivity(@AuthenticationPrincipal AuthUser authUser) {
-    return ApiResponse.success(leaseActivityService.getRecentActivity(authUser));
-  }
 }

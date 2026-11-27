@@ -86,8 +86,8 @@ public class LeaseService {
     String landlordFullName = landlord.getFirstName() + " " + landlord.getLastName();
     leaseInvitationService.inviteTenant(landlordFullName, property, savedLease, createLeaseDto.tenantEmail());
 
-    String description = "Lease created for " + property.getName();
-    applicationEventPublisher.publishEvent(new LeaseActivityEvent(lease.getId(), Activity.LEASE_CREATED.getLabel(), description));
+    String description = "created the lease for the property " + property.getName();
+    applicationEventPublisher.publishEvent(new LeaseActivityEvent(lease.getId(), authUser.id(), Activity.LEASE_CREATED, description));
 
     log.info("Lease created with id {}", lease.getId());
   }

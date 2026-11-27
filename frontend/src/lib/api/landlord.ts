@@ -26,11 +26,3 @@ export async function getLandlordDashboardSummaryStats() {
   );
   return res.data.data;
 }
-
-const LANDLORD_RECENT_ACTIVITY_PATH = "landlord/recent-activity";
-export async function getLandlordRecentActivity() {
-  const res = await api.get<ApiResponse<LeaseActivity[]>>(
-    LANDLORD_RECENT_ACTIVITY_PATH,
-  );
-  return res.data.data;
-}

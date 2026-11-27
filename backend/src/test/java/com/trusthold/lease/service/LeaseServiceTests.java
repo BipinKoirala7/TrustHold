@@ -191,7 +191,8 @@ class LeaseServiceTests {
       verify(applicationEventPublisher).publishEvent(captor.capture());
       assertThat(captor.getValue()).isEqualTo(new LeaseActivityEvent(
           leaseId,
-          Activity.LEASE_CREATED.getLabel(),
+          landlordId,
+          Activity.LEASE_CREATED,
           "Lease created for Sunrise Apartment"));
     }
 
