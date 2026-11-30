@@ -1,5 +1,6 @@
+import { ArrowRight, ClipboardList, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import type { NextAction } from "@/lib/schema/leaseSchema";
 
 type Copy = { title: string; description: string; button?: string };
@@ -78,24 +79,30 @@ const COPY: Record<NextAction, Copy> = {
 
 export function NextActionCard({ action }: { action: NextAction }) {
   const { title, description, button } = COPY[action];
+  const Icon = action.includes("DEPOSIT") ? Wallet : ClipboardList;
 
   return (
-    <Card className="h-fit">
-      <CardHeader>
-        <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-          Next action
+    <Card className="h-fit gap-0 overflow-hidden py-0">
+      <div className="space-y-4 bg-primary p-6 text-primary-foreground">
+        <Icon className="size-7" />
+        <div className="space-y-1">
+          <p className="text-xs font-semibold uppercase tracking-wide opacity-80">
+            Next action
+          </p>
+          <h2 className="text-xl font-bold">{title}</h2>
+        </div>
+      </div>
+      <div className="space-y-5 p-6">
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          {description}
         </p>
-        <CardTitle className="text-xl">{title}</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <p className="text-sm text-muted-foreground">{description}</p>
-        {/* Disabled until the feature behind it is built */}
         {button && (
-          <Button className="w-full" disabled>
+          <Button size="lg" className="w-full" disabled>
             {button}
+            <ArrowRight />
           </Button>
         )}
-      </CardContent>
+      </div>
     </Card>
   );
 }

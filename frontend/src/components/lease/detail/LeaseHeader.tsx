@@ -2,6 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatEnum, formatMoney } from "@/lib/utils";
 import { LeaseDetailDto } from "@/lib/schema/leaseSchema";
+import { cn } from "@/lib/utils";
 
 export function LeaseHeader({ lease }: { lease: LeaseDetailDto }) {
   const { property } = lease;
@@ -21,17 +22,31 @@ export function LeaseHeader({ lease }: { lease: LeaseDetailDto }) {
         </p>
       </div>
 
-      <Card>
-        <CardContent className="flex gap-6">
-          <div className="space-y-1">
-            <p className="text-sm text-muted-foreground">Security deposit</p>
-            <p className="text-lg font-semibold">
-              {formatMoney(lease.depositAmount)}
-            </p>
-          </div>
-          <div className="space-y-1 border-l pl-6">
-            <p className="text-sm text-muted-foreground">Deposit status</p>
-            <Badge variant="secondary">{formatEnum(lease.depositStatus)}</Badge>
+      <Card className="py-4">
+        <CardContent className="px-0">
+          <div className="grid grid-cols-2 divide-x">
+            <div className="space-y-2 px-6">
+              <p className="whitespace-nowrap text-sm text-muted-foreground">
+                Security deposit
+              </p>
+              <p className="whitespace-nowrap text-xl font-semibold">
+                {formatMoney(lease.depositAmount)}
+              </p>
+            </div>
+            <div className="space-y-2 px-6">
+              <p className="whitespace-nowrap text-sm text-muted-foreground">
+                Deposit status
+              </p>
+              <Badge
+                variant="secondary"
+                className={cn(
+                  lease.depositStatus === "UNPAID" &&
+                    "border-highlight/40 bg-highlight/10",
+                )}
+              >
+                {formatEnum(lease.depositStatus)}
+              </Badge>
+            </div>
           </div>
         </CardContent>
       </Card>

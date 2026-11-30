@@ -1,7 +1,8 @@
 export { cn } from "cn";
 
-export const formatMoney = (amount: number) =>
-  `Rs. ${amount.toLocaleString("en-IN")}`;
+export function formatMoney(value: number) {
+  return `Rs. ${Number(value).toLocaleString("en-IN")}`;
+}
 
 export const formatDate = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", {

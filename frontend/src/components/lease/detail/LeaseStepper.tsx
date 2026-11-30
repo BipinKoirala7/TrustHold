@@ -40,8 +40,8 @@ export function LeaseStepper({ status }: { status: string }) {
                 <span
                   className={cn(
                     "relative z-10 flex size-8 items-center justify-center rounded-full border bg-card text-sm",
-                    active && "border-primary text-primary",
-                    done && "border-primary bg-primary text-primary-foreground",
+                    (done || active) &&
+                      "border-primary bg-primary text-primary-foreground",
                   )}
                 >
                   {done ? <Check className="size-4" /> : index + 1}

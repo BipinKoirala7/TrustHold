@@ -6,6 +6,7 @@ import { useGetLeaseDetail } from "@/hooks/useGetLeaseDetail";
 import { formatDate, formatEnum, formatMoney } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { NextActionCard } from "./NextActionCard";
+import { User } from "lucide-react";
 
 export function LeaseOverview() {
   const { leaseId } = useParams<{ leaseId: string }>();
@@ -27,7 +28,10 @@ export function LeaseOverview() {
     },
     { label: "Monthly rent", value: formatMoney(lease.monthlyRent) },
     { label: "Lease start", value: formatDate(lease.startDate) },
-    { label: "Lease end", value: formatDate(lease.endDate) },
+    {
+      label: "Lease end",
+      value: lease.endDate ? formatDate(lease.endDate) : "—",
+    },
     {
       label: "Move-in date",
       value: lease.movedInAt ? formatDate(lease.movedInAt) : "Not moved in yet",
@@ -66,13 +70,21 @@ export function LeaseOverview() {
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
             {people.map((person) => (
-              <div key={person.id} className="rounded-lg border p-4">
-                <p className="font-medium">
-                  {person.firstName} {person.lastName}
-                </p>
-                <p className="break-all text-sm text-muted-foreground">
-                  {formatEnum(person.role)} · {person.email}
-                </p>
+              <div
+                key={person.id}
+                className="flex items-center gap-4 rounded-lg border p-4"
+              >
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <User className="size-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-medium">
+                    {person.firstName} {person.lastName}
+                  </p>
+                  <p className="break-all text-sm text-muted-foreground">
+                    {formatEnum(person.role)} · {person.email}
+                  </p>
+                </div>
               </div>
             ))}
             {!tenant && (
