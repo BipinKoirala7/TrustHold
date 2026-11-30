@@ -41,7 +41,7 @@ public class LeaseController {
 
   @GetMapping("{leaseId}/activity")
   @ResponseStatus(HttpStatus.OK)
-  public ApiResponse<List<LeaseActivity>> getLeases(@PathVariable UUID leaseId) {
+  public ApiResponse<List<LeaseActivity>> getLeaseActivity(@PathVariable UUID leaseId) {
     return ApiResponse.success(leaseActivityService.getLeaseActivity(leaseId));
   }
 }

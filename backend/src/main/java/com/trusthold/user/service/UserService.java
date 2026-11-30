@@ -92,21 +92,6 @@ public class UserService {
     userRepository.updateUserLastLoginTime(userId, Instant.now());
   }
 
-  /**
-   * Deletes a user's account and all associated data.
-   *
-   * @param authUser an authenticated user
-   */
-  @Transactional
-  @PreAuthorize("isAuthenticated()")
-  public void deleteUser(AuthUser authUser) {
-    // TODO: Have a mechanism of deleting userId after confirming though the email.
-
-    Guard.requireNotNull(authUser, new AppException(AuthException.UNAUTHORIZED));
-    log.debug("Deleting user: userId={}", authUser.id());
-    userRepository.deleteById(authUser.id());
-  }
-
   // ---- Look up helpers ----
   /** @return the user, or empty if no user has this email */
   public Optional<User> getByEmail(@NotNull String email) {

@@ -111,6 +111,10 @@ public class LeaseService {
         .toList();
   }
 
+  public void getLease(){
+
+  }
+
   public List<Lease> getLeasesByUserType(AuthUser authUser){
     if(authUser.isLandlord()){
       return leaseRepository.findAllByLandlordId(authUser.id());

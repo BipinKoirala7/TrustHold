@@ -3,12 +3,12 @@ package com.trusthold.settlement.service;
 import com.trusthold.lease.model.Lease;
 import com.trusthold.lease.model.LeaseStatus;
 import com.trusthold.settlement.dto.CreateSettlementProposalRequest;
+import com.trusthold.settlement.model.Proposal;
+import com.trusthold.settlement.model.ProposalStatus;
 import com.trusthold.settlement.model.Settlement;
-import com.trusthold.settlement.model.SettlementProposal;
-import com.trusthold.settlement.model.SettlementProposalStatus;
+import com.trusthold.shared.exception.AppException;
 import com.trusthold.shared.exception.LeaseException;
 import com.trusthold.shared.exception.SettlementException;
-import com.trusthold.shared.exception.AppException;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;
@@ -34,12 +34,12 @@ public class SettlementGuard {
     }
   }
 
-  public void validateAgree(Lease lease, SettlementProposal proposal, UUID userId) {
+  public void validateAgree(Lease lease, Proposal proposal, UUID userId) {
     requireParty(lease, userId);
     if (!proposal.getLeaseId().equals(lease.getId())) {
       throw new AppException(SettlementException.SETTLEMENT_NOT_PARTY);
     }
-    if (proposal.getStatus() != SettlementProposalStatus.PENDING) {
+    if (proposal.getStatus() != ProposalStatus.PENDING) {
       throw new AppException(SettlementException.SETTLEMENT_PROPOSAL_NOT_PENDING);
     }
     boolean isTenant = userId.equals(lease.getTenantId());

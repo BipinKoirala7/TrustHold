@@ -1,6 +1,6 @@
 package com.trusthold.settlement.model;
 
-public enum SettlementProposalStatus {
+public enum ProposalStatus {
   PENDING,
   AGREED,
   SUPERSEDED

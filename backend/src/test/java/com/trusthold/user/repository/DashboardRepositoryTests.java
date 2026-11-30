@@ -3,9 +3,9 @@ package com.trusthold.user.repository;
 import com.trusthold.TestcontainersConfiguration;
 import com.trusthold.lease.model.Lease;
 import com.trusthold.lease.model.LeaseStatus;
+import com.trusthold.settlement.model.Proposal;
+import com.trusthold.settlement.model.ProposalStatus;
 import com.trusthold.settlement.model.Settlement;
-import com.trusthold.settlement.model.SettlementProposal;
-import com.trusthold.settlement.model.SettlementProposalStatus;
 import com.trusthold.user.dtos.LandlordDashboardSummaryDto;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
@@ -62,10 +62,10 @@ public class DashboardRepositoryTests {
   }
 
   private void persistProposal(Lease lease, UUID proposedBy,
-                               SettlementProposalStatus status,
+                               ProposalStatus status,
                                Instant tenantAgreedAt,
                                Instant landlordAgreedAt) {
-    SettlementProposal sp = new SettlementProposal();
+    Proposal sp = new Proposal();
     sp.setLeaseId(lease.getId());
     sp.setProposedBy(proposedBy);
     sp.setDepositAmount(lease.getDepositAmount());
@@ -219,29 +219,29 @@ public class DashboardRepositoryTests {
   void awaitingMyAgreement_countsPendingProposalsFromOtherPartyThatIHaveNotAgreedTo() {
     // landlord is the user: tenant proposed, landlord hasn't agreed -> counted
     Lease l1 = persistLease(landlordId, tenantId, LeaseStatus.MOVED_OUT, "1000.00", BEFORE_MONTH);
-    persistProposal(l1, tenantId, SettlementProposalStatus.PENDING, Instant.now(), null);
+    persistProposal(l1, tenantId, ProposalStatus.PENDING, Instant.now(), null);
 
     // user is the tenant: landlord proposed, tenant hasn't agreed -> counted
     Lease l2 = persistLease(otherLandlordId, landlordId, LeaseStatus.MOVED_OUT, "1000.00", BEFORE_MONTH);
-    persistProposal(l2, otherLandlordId, SettlementProposalStatus.PENDING, null, Instant.now());
+    persistProposal(l2, otherLandlordId, ProposalStatus.PENDING, null, Instant.now());
 
     // user proposed it themselves -> not counted
     Lease l3 = persistLease(landlordId, tenantId, LeaseStatus.MOVED_OUT, "1000.00", BEFORE_MONTH);
-    persistProposal(l3, landlordId, SettlementProposalStatus.PENDING, null, Instant.now());
+    persistProposal(l3, landlordId, ProposalStatus.PENDING, null, Instant.now());
 
     // user already agreed -> not counted
     Lease l4 = persistLease(landlordId, tenantId, LeaseStatus.MOVED_OUT, "1000.00", BEFORE_MONTH);
-    persistProposal(l4, tenantId, SettlementProposalStatus.PENDING, Instant.now(), Instant.now());
+    persistProposal(l4, tenantId, ProposalStatus.PENDING, Instant.now(), Instant.now());
 
     // proposal no longer pending -> not counted
     Lease l5 = persistLease(landlordId, tenantId, LeaseStatus.MOVED_OUT, "1000.00", BEFORE_MONTH);
-    persistProposal(l5, tenantId, SettlementProposalStatus.SUPERSEDED, Instant.now(), null);
+    persistProposal(l5, tenantId, ProposalStatus.SUPERSEDED, Instant.now(), null);
     Lease l6 = persistLease(landlordId, tenantId, LeaseStatus.MOVED_OUT, "1000.00", BEFORE_MONTH);
-    persistProposal(l6, tenantId, SettlementProposalStatus.AGREED, Instant.now(), null);
+    persistProposal(l6, tenantId, ProposalStatus.AGREED, Instant.now(), null);
 
     // someone else's lease -> not counted
     Lease l7 = persistLease(otherLandlordId, otherTenantId, LeaseStatus.MOVED_OUT, "1000.00", BEFORE_MONTH);
-    persistProposal(l7, otherTenantId, SettlementProposalStatus.PENDING, Instant.now(), null);
+    persistProposal(l7, otherTenantId, ProposalStatus.PENDING, Instant.now(), null);
 
     assertThat(summaryFor(landlordId).numbOfAwaitingMyAgreement()).isEqualTo(2);
   }

@@ -14,7 +14,7 @@ import java.util.UUID;
 
 @Entity
 @Table(
-    name = "settlement_proposals",
+    name = "proposals",
     indexes = {
         @Index(name = "idx_sp_lease", columnList = "lease_id"),
         @Index(name = "idx_sp_lease_status", columnList = "lease_id, status")
@@ -23,7 +23,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @NoArgsConstructor
-public class SettlementProposal {
+public class Proposal {
 
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
@@ -68,7 +68,7 @@ public class SettlementProposal {
   @NotNull(message = "Status is required")
   @Enumerated(EnumType.STRING)
   @Column(nullable = false, length = 20)
-  private SettlementProposalStatus status;
+  private ProposalStatus status;
 
   @Version
   private Long version;
