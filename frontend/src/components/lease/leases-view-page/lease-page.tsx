@@ -2,9 +2,9 @@
 
 import { useAuth } from "@/hooks/useAuth";
 import { LeasesView } from "./lease-view";
-import { Spinner } from "../ui/spinner";
+import { Spinner } from "../../ui/spinner";
 import { redirect } from "next/navigation";
-import { buttonVariants } from "../ui/button";
+import { buttonVariants } from "../../ui/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 
