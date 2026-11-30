@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import Link from "next/link";
 import { buttonVariants } from "../ui/button";
+import { ROUTES } from "@/lib/routes";
 
 export function ChangePasswordCard() {
   return (
@@ -13,7 +14,7 @@ export function ChangePasswordCard() {
       </div>
       <Link
         className={cn(buttonVariants({ className: "w-fit" }))}
-        href={"/forgot-password"}
+        href={ROUTES.forgotPassword}
       >
         Change Password
       </Link>

@@ -12,6 +12,7 @@ import { Field, FieldError, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 import { queryKeys } from "@/lib/query-cache-key";
 import { toast } from "sonner";
+import { ROUTES } from "@/lib/routes";
 
 const inputClass = "h-12 bg-card px-4 text-base md:text-base border-border";
 
@@ -39,7 +40,7 @@ export function ProfileFormCard() {
       toast.error("Failed to update profile", { description: error.message }),
   });
 
-  if (!user) return redirect("/login");
+  if (!user) return redirect(ROUTES.login);
   return (
     <section className="flex flex-col gap-5 rounded-xl border bg-card p-6 shadow-sm">
       <div className="flex items-center gap-4 border-b pb-6">

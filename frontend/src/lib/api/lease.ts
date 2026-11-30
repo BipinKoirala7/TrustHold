@@ -2,6 +2,7 @@ import { ApiResponse } from "@/lib/api/api";
 import api from "./axios";
 import {
   CreateLeaseDto,
+  LeaseDetailDto,
   LeaseStatus,
   leaseStatusMeta,
   LeaseSummaryDto,
@@ -35,4 +36,12 @@ export async function acceptLeaseInvitation(
   await api.post<ApiResponse<void>>(ACCEPT_LEASE_INVITATION, {
     invitationToken,
   });
+}
+
+const GET_LEASE_DETAIL_PATH = (leaseId: string) => `/lease/${leaseId}`;
+export async function getLeaseDetail(leaseId: string): Promise<LeaseDetailDto> {
+  const res = await api.get<ApiResponse<LeaseDetailDto>>(
+    GET_LEASE_DETAIL_PATH(leaseId),
+  );
+  return res.data.data;
 }

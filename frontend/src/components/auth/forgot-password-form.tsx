@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
 import { Spinner } from "../ui/spinner";
 import { ApiError } from "next/dist/server/api-utils";
+import { ROUTES } from "@/lib/routes";
 
 const inputClass = "h-12 bg-card px-4 text-base md:text-base border-border";
 
@@ -55,7 +56,7 @@ export function ForgotPasswordForm() {
           )}
         </Button>
         <Link
-          href="/login"
+          href={ROUTES.login}
           className={cn(buttonVariants({ variant: "secondary" }), "w-full")}
         >
           Back to Login

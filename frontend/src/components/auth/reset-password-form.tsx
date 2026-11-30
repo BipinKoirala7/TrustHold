@@ -19,6 +19,7 @@ import { Spinner } from "../ui/spinner";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { PasswordInput } from "./password-input";
+import { ROUTES } from "@/lib/routes";
 
 const inputClass = "h-12 bg-card px-4 text-base md:text-base border-border";
 
@@ -59,7 +60,7 @@ export function ResetPasswordForm() {
           This reset link is missing or invalid. Request a new one to continue.
         </p>
         <Link
-          href="/forgot-password"
+          href={ROUTES.forgotPassword}
           className={cn(buttonVariants(), "h-12 w-full text-base")}
         >
           Request a new link
@@ -114,7 +115,7 @@ export function ResetPasswordForm() {
         </Button>
 
         <Link
-          href="/login"
+          href={ROUTES.login}
           className={cn(buttonVariants({ variant: "secondary" }))}
         >
           Back to login

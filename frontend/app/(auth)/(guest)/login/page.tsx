@@ -5,6 +5,7 @@ import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
 import { GoogleButton } from "@/components/auth/google-button";
 import { LoginForm } from "@/components/auth/login-form";
 import { OrDivider } from "@/components/auth/or-divider";
+import { ROUTES } from "@/lib/routes";
 
 export const metadata: Metadata = {
   title: "Log in — TrustHold",
@@ -39,7 +40,7 @@ export default function LoginPage() {
       <p className="mt-8 text-center text-sm text-muted-foreground">
         New to TrustHold?{" "}
         <Link
-          href="/register"
+          href={ROUTES.register}
           className="font-semibold text-primary underline-offset-4 hover:underline"
         >
           Create an account

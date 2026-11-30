@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useAcceptLeaseInvitation } from "@/hooks/useAcceptLeaseInvitation";
+import { ROUTES } from "@/lib/routes";
 
 export function AcceptInvitationCard({ token }: { token?: string }) {
   const { mutate, isPending, isSuccess } = useAcceptLeaseInvitation();
@@ -37,7 +38,7 @@ export function AcceptInvitationCard({ token }: { token?: string }) {
         </CardHeader>
         <CardContent>
           <Link
-            href="/tenant"
+            href={ROUTES.tenant.root}
             className={buttonVariants({ className: "w-full" })}
           >
             Go to dashboard

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { ROUTES } from "@/lib/routes";
 
 export function CtaBanner() {
   return (
@@ -14,7 +15,7 @@ export function CtaBanner() {
         Start a private lease record and keep every important step in one place.
       </p>
       <Link
-        href="/register"
+        href={ROUTES.register}
         className={cn(
           buttonVariants({ size: "lg" }),
           "mt-8 h-12 bg-highlight px-6 text-base font-semibold text-highlight-foreground hover:bg-highlight/90",

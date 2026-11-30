@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { ROUTES } from "@/lib/routes";
 
 export function MarketingNavbar() {
   return (
@@ -10,12 +11,12 @@ export function MarketingNavbar() {
         <Logo />
         <nav aria-label="Account" className="flex items-center gap-2">
           <Link
-            href="/login"
+            href={ROUTES.login}
             className={cn(buttonVariants({ variant: "ghost" }), "px-4")}
           >
             Log in
           </Link>
-          <Link href="/register" className={cn(buttonVariants(), "px-4")}>
+          <Link href={ROUTES.register} className={cn(buttonVariants(), "px-4")}>
             Get started
           </Link>
         </nav>

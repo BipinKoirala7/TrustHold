@@ -6,6 +6,7 @@ import heroImage from "~/public/hero.jpg";
 import { buttonVariants } from "@/components/ui/button";
 import { FloatingStatCard } from "@/components/marketing/floating-stat-card";
 import { cn } from "@/lib/utils";
+import { ROUTES } from "@/lib/routes";
 
 export function Hero() {
   return (
@@ -30,7 +31,7 @@ export function Hero() {
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
-              href="/register"
+              href={ROUTES.register}
               className={cn(
                 buttonVariants({ size: "lg" }),
                 "h-12 px-6 text-base",
@@ -40,7 +41,7 @@ export function Hero() {
               <ArrowRight className="size-4" aria-hidden />
             </Link>
             <Link
-              href="/login"
+              href={ROUTES.login}
               className={cn(
                 buttonVariants({ variant: "outline", size: "lg" }),
                 "h-12 bg-card px-6 text-base",

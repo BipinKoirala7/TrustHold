@@ -50,12 +50,7 @@ export type CreatePropertyDto = z.infer<typeof createPropertySchema>;
 
 export type PropertySummaryDto = Omit<
   Property,
-  | "id"
-  | "landlordId"
-  | "addressLine"
-  | "description"
-  | "createdAt"
-  | "updatedAt"
+  "id" | "landlordId" | "description" | "createdAt" | "updatedAt"
 >;
 
 export type PropertyDetailsDto = Property & {

@@ -14,6 +14,11 @@ export interface PublicUserDto {
   updatedAt: string; // ISO 8601 Instant
 }
 
+export type UserSummaryDto = Omit<
+  PublicUserDto,
+  "authProvider" | "lastLogin" | "createdAt" | "updatedAt"
+>;
+
 export type Role = "TENANT" | "LANDLORD" | "ADMIN";
 export type AuthProvider = "LOCAL" | "GOOGLE";
 

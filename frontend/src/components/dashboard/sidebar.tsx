@@ -40,6 +40,7 @@ import { Logo } from "../brand/logo";
 import { Spinner } from "../ui/spinner";
 import { useEffect } from "react";
 import { useLogout } from "@/hooks/useLogout";
+import { ROUTES } from "@/lib/routes";
 
 const activeStyles =
   "data-active:bg-primary data-active:text-primary-foreground data-active:hover:bg-primary/90 data-active:hover:text-primary-foreground " +
@@ -61,14 +62,19 @@ export function AppSidebar() {
   const { mutate, isPending } = useLogout();
 
   if (!user) {
-    router.replace("/login");
+    router.replace(ROUTES.login);
     return;
   }
-  const basePath = `/${user.role.toLowerCase()}`;
+  const basePath =
+    user.role === "LANDLORD"
+      ? ROUTES.landlord.root
+      : user.role === "TENANT"
+        ? ROUTES.tenant.root
+        : `/${user.role.toLowerCase()}`;
   const nav = [
     { label: "Dashboard", href: basePath, icon: Home },
-    { label: "Leases", href: `/lease`, icon: FileText },
-    { label: "Profile", href: `/profile`, icon: User },
+    { label: "Leases", href: ROUTES.leases.root, icon: FileText },
+    { label: "Profile", href: ROUTES.profile, icon: User },
   ];
 
   // On mobile the sidebar is a sheet, so it should always show the full header
@@ -80,7 +86,7 @@ export function AppSidebar() {
 
   useEffect(() => {
     if (!isLoading && !user) {
-      router.replace("/login");
+      router.replace(ROUTES.login);
     }
   }, [isLoading, user, router]);
 
@@ -182,7 +188,7 @@ export function AppSidebar() {
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="cursor-pointer hover:bg-primary/10"
-                  render={<Link href={`/profile`} />}
+                  render={<Link href={ROUTES.profile} />}
                 >
                   <UserRound />
                   Profile
