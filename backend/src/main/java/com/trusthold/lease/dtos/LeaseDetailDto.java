@@ -2,30 +2,32 @@ package com.trusthold.lease.dtos;
 
 import com.trusthold.lease.model.Lease;
 import com.trusthold.property.dtos.PropertySummaryDto;
-import com.trusthold.user.dtos.PublicUserDto;
+import com.trusthold.user.dtos.UserSummaryDto;
 
 import java.util.UUID;
 
 public record LeaseDetailDto(
     UUID id,
     PropertySummaryDto property,
-    PublicUserDto landlord,
-    PublicUserDto tenant,
+    UserSummaryDto landlord,
+    UserSummaryDto tenant,
     String monthlyRent,
     String depositAmount,
+    String depositStatus,
     String startDate,
     String endDate,
     String status,
     String movedInAt,
     String moveOutInitiatedAt,
-    String movedOutInitiatedBy,
+    String moveOutInitiatedBy,
     String movedOutAt,
     boolean settled,
     String createdAt,
-    String updatedAt
+    String updatedAt,
+    NextAction nextAction
 ) {
 
-  public LeaseDetailDto(Lease lease, PropertySummaryDto property, PublicUserDto landlord, PublicUserDto tenant) {
+  public LeaseDetailDto(Lease lease, PropertySummaryDto property, UserSummaryDto landlord, UserSummaryDto tenant, NextAction nextAction) {
     this(
         lease.getId(),
         property,
@@ -33,6 +35,7 @@ public record LeaseDetailDto(
         tenant,
         lease.getMonthlyRent().toString(),
         lease.getDepositAmount().toString(),
+        lease.getDepositStatus().name(),
         lease.getStartDate().toString(),
         lease.getEndDate() != null ? lease.getEndDate().toString() : null,
         lease.getStatus().name(),
@@ -42,7 +45,8 @@ public record LeaseDetailDto(
         lease.getMovedOutAt() != null ? lease.getMovedOutAt().toString() : null,
         lease.isSettled(),
         lease.getCreatedAt().toString(),
-        lease.getUpdatedAt().toString()
+        lease.getUpdatedAt().toString(),
+        nextAction
     );
   }
 }

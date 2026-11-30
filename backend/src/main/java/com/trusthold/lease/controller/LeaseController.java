@@ -2,6 +2,7 @@ package com.trusthold.lease.controller;
 
 import com.trusthold.auth.model.AuthUser;
 import com.trusthold.lease.dtos.CreateLeaseDto;
+import com.trusthold.lease.dtos.LeaseDetailDto;
 import com.trusthold.lease.dtos.LeaseSummaryDto;
 import com.trusthold.lease.model.LeaseActivity;
 import com.trusthold.lease.service.LeaseActivityService;
@@ -37,6 +38,12 @@ public class LeaseController {
   @ResponseStatus(HttpStatus.OK)
   public ApiResponse<List<LeaseSummaryDto>> getLeases(@AuthenticationPrincipal AuthUser authUser) {
     return ApiResponse.success(leaseService.getUsersLeases(authUser));
+  }
+
+  @GetMapping("{leaseId}")
+  @ResponseStatus(HttpStatus.OK)
+  public ApiResponse<LeaseDetailDto> getLeaseById(@AuthenticationPrincipal AuthUser authUser, @PathVariable UUID leaseId) {
+    return ApiResponse.success(leaseService.getLease(authUser, leaseId));
   }
 
   @GetMapping("{leaseId}/activity")

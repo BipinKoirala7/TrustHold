@@ -4,6 +4,7 @@ import com.trusthold.auth.dtos.RegisterOAuthUserDto;
 import com.trusthold.auth.dtos.RegisterUserDto;
 import com.trusthold.user.dtos.PublicUserDto;
 import com.trusthold.user.dtos.UpdateUserDto;
+import com.trusthold.user.dtos.UserSummaryDto;
 import com.trusthold.user.model.User;
 import org.mapstruct.*;
 
@@ -17,6 +18,7 @@ public interface UserMapper {
   User createOAuthUserDtoToUser(RegisterOAuthUserDto registerOAuthUserDto);
 
   PublicUserDto userToPublicUserDto(User user);
+  UserSummaryDto userToUserSummaryDto(User user);
 
   @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
   void updateUserFromDto(UpdateUserDto updateUserDto, @MappingTarget User user);

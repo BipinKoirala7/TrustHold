@@ -1,6 +1,9 @@
 package com.trusthold.lease.service;
 
+import com.trusthold.lease.dtos.NextAction;
+import com.trusthold.lease.model.DepositStatus;
 import com.trusthold.lease.model.Lease;
+import com.trusthold.lease.model.LeaseStatus;
 import com.trusthold.lease.repository.LeaseRepository;
 import com.trusthold.shared.exception.AppException;
 import com.trusthold.shared.exception.LeaseException;
@@ -25,6 +28,26 @@ public class LeaseHelper {
   public void addTenantToLease(@NotNull UUID leaseId, @NotNull UUID tenantId) {
     log.info("Adding tenant={} to lease={}", tenantId, leaseId);
     leaseRepository.updateTenantId(leaseId, tenantId);
+  }
+
+  public NextAction resolveNextAction(Lease lease, UUID viewerId) {
+    boolean isLandlord = viewerId.equals(lease.getLandlordId());
+    boolean isTenant = viewerId.equals(lease.getTenantId());
+
+    // Later stages need photo upload and settlement, which aren't built yet
+    if (lease.getStatus() != LeaseStatus.PENDING_MOVE_IN || (!isLandlord && !isTenant)) {
+      return null;
+    }
+
+    if (lease.getTenantId() == null) {
+      return NextAction.WAIT_FOR_TENANT;
+    }
+
+    if (lease.getDepositStatus() == DepositStatus.UNPAID) {
+      return isTenant ? NextAction.PAY_DEPOSIT : NextAction.WAIT_FOR_DEPOSIT;
+    }
+
+    return null;
   }
 
   public Lease getLeaseById(@NotNull UUID leaseId) {

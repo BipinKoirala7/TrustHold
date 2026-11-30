@@ -1,9 +1,7 @@
 package com.trusthold.lease.service;
 
 import com.trusthold.auth.model.AuthUser;
-import com.trusthold.lease.dtos.CreateLeaseDto;
-import com.trusthold.lease.dtos.LeaseActivityEvent;
-import com.trusthold.lease.dtos.LeaseSummaryDto;
+import com.trusthold.lease.dtos.*;
 import com.trusthold.lease.model.Activity;
 import com.trusthold.lease.model.Lease;
 import com.trusthold.lease.repository.LeaseRepository;
@@ -18,6 +16,7 @@ import com.trusthold.shared.exception.LeaseException;
 import com.trusthold.shared.exception.PropertyException;
 import com.trusthold.user.model.Role;
 import com.trusthold.user.model.User;
+import com.trusthold.user.service.UserMapper;
 import com.trusthold.user.service.UserService;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -45,6 +44,7 @@ public class LeaseService {
   private final LeaseMapper leaseMapper;
   private final PropertyMapper propertyMapper;
   private final LeaseHelper leaseHelper;
+  private final UserMapper userMapper;
 
   /**
    * Creates a new lease for the authenticated user.
@@ -111,8 +111,24 @@ public class LeaseService {
         .toList();
   }
 
-  public void getLease(){
 
+  public LeaseDetailDto getLease(AuthUser authUser, UUID leaseId) {
+    Guard.requireNotNull(authUser, new AppException(AuthException.UNAUTHORIZED));
+    log.info("Getting lease details for user={} and lease={}", authUser.id(), leaseId);
+
+    Lease lease = leaseHelper.getLeaseById(leaseId);
+    Property property = propertyService.getPropertyById(lease.getPropertyId());
+    User landlord = userService.getUserById(lease.getLandlordId());
+    User tenant = Objects.isNull(lease.getTenantId()) ? null : userService.getUserById(lease.getTenantId());
+    PropertySummaryDto propertySummary = propertyMapper.toPropertySummary(property);
+
+    return new LeaseDetailDto(
+        lease,
+        propertySummary,
+        userMapper.userToUserSummaryDto(landlord),
+        tenant == null ? null : userMapper.userToUserSummaryDto(tenant),
+        leaseHelper.resolveNextAction(lease, authUser.id())
+    );
   }
 
   public List<Lease> getLeasesByUserType(AuthUser authUser){
