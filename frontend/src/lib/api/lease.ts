@@ -7,6 +7,7 @@ import {
   leaseStatusMeta,
   LeaseSummaryDto,
 } from "../schema/leaseSchema";
+import { LeaseActivityDto } from "../schema/leaseActivity";
 
 export const leaseStatusOptions = [
   { value: "all", label: "All statuses" },
@@ -17,7 +18,6 @@ export const leaseStatusOptions = [
 ];
 
 // API functions
-
 const CREATE_LEASE_PATH = "/lease";
 export async function createLease(lease: CreateLeaseDto): Promise<void> {
   await api.post<ApiResponse<void>>(CREATE_LEASE_PATH, lease);
@@ -42,6 +42,17 @@ const GET_LEASE_DETAIL_PATH = (leaseId: string) => `/lease/${leaseId}`;
 export async function getLeaseDetail(leaseId: string): Promise<LeaseDetailDto> {
   const res = await api.get<ApiResponse<LeaseDetailDto>>(
     GET_LEASE_DETAIL_PATH(leaseId),
+  );
+  return res.data.data;
+}
+
+const GET_LEASE_ACTIVITY_PATH = (leaseId: string) =>
+  `/lease/${leaseId}/activity`;
+export async function getLeaseActivity(
+  leaseId: string,
+): Promise<LeaseActivityDto[]> {
+  const res = await api.get<ApiResponse<LeaseActivityDto[]>>(
+    GET_LEASE_ACTIVITY_PATH(leaseId),
   );
   return res.data.data;
 }

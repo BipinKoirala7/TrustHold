@@ -1,6 +1,7 @@
 package com.trusthold.lease.service;
 
 import com.trusthold.auth.model.AuthUser;
+import com.trusthold.lease.dtos.LeaseActivityDto;
 import com.trusthold.lease.dtos.LeaseActivityEvent;
 import com.trusthold.lease.model.Lease;
 import com.trusthold.lease.model.LeaseActivity;
@@ -51,7 +52,8 @@ public class LeaseActivityService {
     leaseActivityRepository.save(leaseActivityMapper.toEntity(leaseActivityEvent));
   }
 
-  public List<LeaseActivity> getLeaseActivity(@NotNull UUID leaseId){
+  @PreAuthorize("isAuthenticated()")
+  public List<LeaseActivityDto> getLeaseActivity(AuthUser authUser, @NotNull UUID leaseId){
     log.debug("Getting lease activity for lease={}", leaseId);
 
     if(!leaseService.exists(leaseId)){
@@ -59,7 +61,14 @@ public class LeaseActivityService {
       throw new AppException(LeaseException.LEASE_NOT_FOUND);
     }
 
-    return leaseActivityRepository.findByLeaseIdOrderByCreatedAtDesc(leaseId);
+    List<LeaseActivity> activities = leaseActivityRepository.findByLeaseIdOrderByCreatedAtDesc(leaseId);
+
+    return activities.stream()
+        .map(a -> {
+          User actor = userService.getUserById(a.getActorId());
+          return leaseActivityMapper.toActivityDto(a, subject(actor, authUser.id()), actor.getRole().name());
+        })
+        .toList();
   }
 
   @PreAuthorize("isAuthenticated()")

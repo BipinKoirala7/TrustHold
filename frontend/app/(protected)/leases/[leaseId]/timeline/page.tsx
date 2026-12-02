@@ -1,5 +1,5 @@
-import { ComingSoon } from "@/components/lease/detail/ComingSoon";
+import LeaseTimeline from "@/components/lease/detail/LeaseTimeline";
 
 export default function LeaseTimelinePage() {
-  return <ComingSoon title="Lease activity" />;
+  return <LeaseTimeline />;
 }
