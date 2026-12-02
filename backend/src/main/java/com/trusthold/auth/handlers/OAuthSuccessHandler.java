@@ -79,7 +79,7 @@ public class OAuthSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
       String providerId = oAuth2User.getAttribute("sub");
 
       if (providerId == null) {
-        fail(response, "Provider ID is null", "provider");
+        fail(response, "Provider ID is null", "oauth");
         return;
       }
 
@@ -88,24 +88,24 @@ public class OAuthSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
       String familyName = oAuth2User.getAttribute("family_name");
 
       if(email == null || email.isBlank()) {
-        fail(response, "Email is null", "email");
+        fail(response, "Email is null", "oauth");
         return;
       }
 
       Boolean emailVerified = oAuth2User.getAttribute("email_verified");
 
       if (!Boolean.TRUE.equals(emailVerified)) {
-        fail(response, "Google email is not verified", null);
+        fail(response, "Google email is not verified", "oauth");
         return;
       }
 
       if(givenName == null || givenName.isBlank()) {
-        fail(response, "Given name is null", "firstname");
+        fail(response, "Given name is null", "oauth");
         return;
       }
 
       if(familyName == null || familyName.isBlank()) {
-        fail(response, "Family name is null", "lastname");
+        fail(response, "Family name is null", "oauth");
         return;
       }
 
@@ -151,7 +151,7 @@ public class OAuthSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
         }
 
         if (!Objects.equals(user.get().getProviderId(), providerId)) {
-          fail(response, "provider id mismatch for user {}", "provider", user.get().getId());
+          fail(response, "provider id mismatch for user {}", "oauth", user.get().getId());
           return;
         }
 

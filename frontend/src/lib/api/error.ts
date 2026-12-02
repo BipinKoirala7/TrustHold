@@ -14,3 +14,10 @@ export class ApiError extends Error {
 export function handleError(error: ApiError, errorTitle: string) {
   toast.error(errorTitle, { description: error.message });
 }
+
+export function handleErrorMessage(
+  errorTitle: string,
+  errorDescription: string,
+) {
+  toast.error(errorTitle, { description: errorDescription });
+}
