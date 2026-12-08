@@ -6,7 +6,8 @@ import { ChevronRight } from "lucide-react";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { LeaseStatusBadge } from "./lease-status-badge";
 import { LeaseSummaryDto } from "@/lib/schema/leaseSchema";
-import { formatDeposit, formatDate } from "@/lib/utils";
+import { formatMoney, formatDate } from "@/lib/utils";
+import { ROUTES } from "@/lib/routes";
 
 function getTimeline(startDate: string, endDate: string | null) {
   if (!endDate) {
@@ -17,7 +18,7 @@ function getTimeline(startDate: string, endDate: string | null) {
 
 export function LeaseRow({ lease }: { lease: LeaseSummaryDto }) {
   const router = useRouter();
-  const href = `/leases/${lease.id}`;
+  const href = ROUTES.leases.details(lease.id);
 
   return (
     <TableRow onClick={() => router.push(href)} className="cursor-pointer">
@@ -39,7 +40,7 @@ export function LeaseRow({ lease }: { lease: LeaseSummaryDto }) {
         )}
       </TableCell>
       <TableCell className="font-semibold">
-        {formatDeposit(lease.depositAmount)}
+        {formatMoney(lease.depositAmount)}
       </TableCell>
       <TableCell>
         <LeaseStatusBadge status={lease.status} />

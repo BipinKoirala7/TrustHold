@@ -1,10 +1,10 @@
 package com.trusthold.user.service;
 
 import com.trusthold.auth.model.AuthUser;
-import com.trusthold.shared.exception.AuthException;
 import com.trusthold.shared.Guard;
-import com.trusthold.shared.exception.UserException;
 import com.trusthold.shared.exception.AppException;
+import com.trusthold.shared.exception.AuthException;
+import com.trusthold.shared.exception.UserException;
 import com.trusthold.user.dtos.PublicUserDto;
 import com.trusthold.user.dtos.UpdateUserDto;
 import com.trusthold.user.model.Role;
@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -91,21 +92,6 @@ public class UserService {
     userRepository.updateUserLastLoginTime(userId, Instant.now());
   }
 
-  /**
-   * Deletes a user's account and all associated data.
-   *
-   * @param authUser an authenticated user
-   */
-  @Transactional
-  @PreAuthorize("isAuthenticated()")
-  public void deleteUser(AuthUser authUser) {
-    // TODO: Have a mechanism of deleting userId after confirming though the email.
-
-    Guard.requireNotNull(authUser, new AppException(AuthException.UNAUTHORIZED));
-    log.debug("Deleting user: userId={}", authUser.id());
-    userRepository.deleteById(authUser.id());
-  }
-
   // ---- Look up helpers ----
   /** @return the user, or empty if no user has this email */
   public Optional<User> getByEmail(@NotNull String email) {
@@ -119,6 +105,10 @@ public class UserService {
 
   public Optional<User> getUserByIdOrNull(UUID userId) {
     return userRepository.findById(userId);
+  }
+
+  public List<User> getAllUsersById(List<UUID> userIds) {
+    return userRepository.findAllById(userIds);
   }
 
   /** @throws AppException if no user has this email */

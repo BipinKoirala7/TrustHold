@@ -191,7 +191,8 @@ class LeaseServiceTests {
       verify(applicationEventPublisher).publishEvent(captor.capture());
       assertThat(captor.getValue()).isEqualTo(new LeaseActivityEvent(
           leaseId,
-          Activity.LEASE_CREATED.getLabel(),
+          landlordId,
+          Activity.LEASE_CREATED,
           "Lease created for Sunrise Apartment"));
     }
 
@@ -209,7 +210,7 @@ class LeaseServiceTests {
   class GetUsersLeasesTests {
 
     private final PropertySummaryDto propertySummary =
-        new PropertySummaryDto("Sunrise Apartment", null, "Pokhara");
+        new PropertySummaryDto("Sunrise Apartment", null, "Begnastal Mohoriya", "Pokhara");
 
     @Test
     void shouldThrowUnauthorized_whenAuthUserIsNull() {
@@ -292,7 +293,7 @@ class LeaseServiceTests {
       UUID secondPropertyId = UUID.randomUUID();
       UUID secondTenantId = UUID.randomUUID();
       User secondTenant = mock(User.class);
-      PropertySummaryDto secondInfo = new PropertySummaryDto("Lakeside House", null, "Kathmandu");
+      PropertySummaryDto secondInfo = new PropertySummaryDto("Lakeside House", null, "Kathmandu", "Kathmandu");
 
       stubLease(lease, leaseId, propertyId, tenantId, Instant.now());
       stubLease(secondLease, secondLeaseId, secondPropertyId, secondTenantId, Instant.now());
@@ -339,6 +340,7 @@ class LeaseServiceTests {
       when(target.getPropertyId()).thenReturn(propId);
       when(target.getTenantId()).thenReturn(tenId);
       when(target.getDepositAmount()).thenReturn(new BigDecimal("1000"));
+      when(target.getMonthlyRent()).thenReturn(new BigDecimal("1000"));
       when(target.getStatus()).thenReturn(LeaseStatus.ACTIVE);
       when(target.getStartDate()).thenReturn(startDate);
     }

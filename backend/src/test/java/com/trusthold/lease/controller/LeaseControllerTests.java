@@ -104,7 +104,7 @@ public class LeaseControllerTests extends ControllerTestSupport {
       Instant endDate = startDate.plus(1, ChronoUnit.MILLIS);
       LeaseSummaryDto summary = new LeaseSummaryDto(
           leaseId,
-          new PropertySummaryDto("Sunrise Apartment", null, "Pokhara"),
+          new PropertySummaryDto("Sunrise Apartment", null, "Begnastal Mohoriya", "Pokhara"),
           "John Doe",
           new BigDecimal("50000.00"),
           LeaseStatus.ACTIVE,
@@ -148,7 +148,7 @@ public class LeaseControllerTests extends ControllerTestSupport {
       // Arrange
       LeaseSummaryDto summary = new LeaseSummaryDto(
           UUID.randomUUID(),
-          new PropertySummaryDto("Sunrise Apartment", null, "Pokhara"),
+          new PropertySummaryDto("Sunrise Apartment", null, "Begnastal Mohoriya", "Pokhara"),
           null,
           new BigDecimal("50000.00"),
           LeaseStatus.ACTIVE,

@@ -3,6 +3,8 @@ package com.trusthold.lease.service;
 import com.resend.core.exception.ResendException;
 import com.trusthold.auth.model.AuthUser;
 import com.trusthold.lease.dtos.AcceptLeaseInvitationDto;
+import com.trusthold.lease.dtos.LeaseActivityEvent;
+import com.trusthold.lease.model.Activity;
 import com.trusthold.lease.model.Lease;
 import com.trusthold.lease.model.LeaseInvitationToken;
 import com.trusthold.lease.model.LeaseInvitationTokenRepository;
@@ -104,6 +106,9 @@ public class LeaseInvitationService {
     User landlord = userService.getUserById(lease.getLandlordId());
     Property property = propertyService.getPropertyById(lease.getPropertyId());
 
+    String landlordFullName = landlord.getFirstName() + " " + landlord.getLastName();
+    String tenantFullName = tenant.getFirstName() + " " + tenant.getLastName();
+
     if(!tenant.getEmail().equalsIgnoreCase(token.getTenantEmail())){
       log.error("Tenant email mismatch: expected={}, actual={}", token.getTenantEmail(), tenant.getEmail());
       throw new AppException(LeaseException.LEASE_INVITATION_EMAIL_MISMATCH);
@@ -113,12 +118,18 @@ public class LeaseInvitationService {
     deleteStaleInvitationTokens(token.getLeaseId());
     eventPublisher.publishEvent(new LeaseJoinedEvent(
         landlord.getEmail(),
-        landlord.getFirstName() + " " + landlord.getLastName(),
-        tenant.getFirstName() + " " + tenant.getLastName(),
+        landlordFullName,
+        tenantFullName,
         tenant.getEmail(),
         property.getName(),
         property.getAddressLine(),
         lease.getDepositAmount().toPlainString()
+    ));
+    eventPublisher.publishEvent(new LeaseActivityEvent(
+        lease.getId(),
+        authUser.id(),
+        Activity.TENANT_JOINED,
+        "joined the lease for property " + property.getName()
     ));
   }
 }

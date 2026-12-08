@@ -3,16 +3,17 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { getCurrentUser, homePathFor, login } from "@/lib/api/auth";
-import { ApiError } from "@/lib/api/error";
+import { ApiError, handleError } from "@/lib/api/error";
 import { toast } from "sonner";
 import { LoginUserDto } from "@/lib/schema/authSchema";
 import { queryKeys } from "@/lib/query-cache-key";
+import { PublicUserDto } from "@/lib/schema/userSchema";
 
 export function useLogin() {
   const queryClient = useQueryClient();
   const router = useRouter();
 
-  return useMutation({
+  return useMutation<PublicUserDto, ApiError, LoginUserDto>({
     mutationFn: async (values: LoginUserDto) => {
       await login(values);
       const user = await queryClient.query({
@@ -29,14 +30,6 @@ export function useLogin() {
       return user;
     },
     onSuccess: (user) => router.replace(homePathFor(user.role)),
-    onError: (error) => {
-      if (error instanceof ApiError && error.status === 401) {
-        toast.error("Sign in failed", {
-          description: error.message || "Invalid credentials",
-        });
-      } else {
-        toast.error("Sign in failed", { description: error.message });
-      }
-    },
+    onError: (error) => handleError(error, "Login in Failed"),
   });
 }

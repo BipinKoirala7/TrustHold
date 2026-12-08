@@ -3,6 +3,7 @@ import type { RegisterUerDto } from "@/lib/schema/authSchema";
 import api from "./axios";
 import { ApiError } from "./error";
 import { PublicUserDto, Role } from "@/lib/schema/userSchema";
+import { ROUTES } from "@/lib/routes";
 
 const REGISTER_PATH = "auth/register";
 export async function registerUser(values: RegisterUerDto): Promise<void> {
@@ -52,4 +53,9 @@ export async function logoutUser(): Promise<void> {
 }
 
 // Helper functions
-export const homePathFor = (role: Role) => `/${role.toLowerCase()}`;
+export const homePathFor = (role: Role) =>
+  role === "LANDLORD"
+    ? ROUTES.landlord.root
+    : role === "TENANT"
+      ? ROUTES.tenant.root
+      : `/${role.toLowerCase()}`;

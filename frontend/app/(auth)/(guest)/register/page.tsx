@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AuthShowcase } from "@/components/auth/auth-showcase";
 import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
 import { RegisterForm } from "@/components/auth/register-form";
+import { ROUTES } from "@/lib/routes";
 
 export const metadata: Metadata = {
   title: "Create account — TrustHold",
@@ -36,7 +37,7 @@ export default function RegisterPage() {
         <p className="text-center text-sm text-muted-foreground">
           Already have an account?{" "}
           <Link
-            href="/login"
+            href={ROUTES.login}
             className="font-semibold text-primary underline-offset-4 hover:underline"
           >
             Log in

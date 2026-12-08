@@ -10,6 +10,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { PasswordInput } from "@/components/auth/password-input";
 import { loginSchema, type LoginUserDto } from "@/lib/schema/authSchema";
 import { useLogin } from "@/hooks/useLogin";
+import { ROUTES } from "@/lib/routes";
 
 const inputClass = "h-12 bg-card px-4 text-base md:text-base border-border";
 
@@ -49,7 +50,7 @@ export function LoginForm() {
         <div className="flex items-center justify-between">
           <FieldLabel htmlFor="password">Password</FieldLabel>
           <Link
-            href="/forgot-password"
+            href={ROUTES.forgotPassword}
             className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
           >
             Forgot password?

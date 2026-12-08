@@ -165,29 +165,4 @@ public class UserServiceTests {
       verify(userRepository).updateUserLastLoginTime(eq(userId), any(Instant.class));
     }
   }
-
-  @Nested
-  class DeleteUserTests {
-
-    @Test
-    void shouldThrowAppException_whenAuthUserIsNull() {
-      // Act & Assert
-      assertThatThrownBy(() -> userService.deleteUser(null))
-          .isInstanceOf(AppException.class)
-          .extracting("code")
-          .isEqualTo(AuthException.UNAUTHORIZED);
-    }
-
-    @Test
-    void shouldDeleteUserSuccessfully() {
-      // Arrange
-      doNothing().when(userRepository).deleteById(userId);
-
-      // Act
-      userService.deleteUser(sampleAuthUser);
-
-      // Assert
-      verify(userRepository).deleteById(userId);
-    }
-  }
 }

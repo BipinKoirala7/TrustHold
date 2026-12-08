@@ -3,11 +3,12 @@
 import { UserRound } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { redirect } from "next/navigation";
+import { ROUTES } from "@/lib/routes";
 
 export function AccountInfoCard() {
   const { user } = useAuth();
 
-  if (!user) return redirect("/login");
+  if (!user) return redirect(ROUTES.login);
   return (
     <aside className="rounded-xl border bg-card p-6 shadow-sm">
       <div className="flex items-center gap-3">

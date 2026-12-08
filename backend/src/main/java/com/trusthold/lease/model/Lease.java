@@ -59,6 +59,11 @@ public class Lease {
   @Column(name = "deposit_amount", nullable = false, precision = 12, scale = 2)
   private BigDecimal depositAmount;
 
+  @NotNull(message = "Deposit status is required")
+  @Enumerated(EnumType.STRING)
+  @Column(name = "deposit_status", nullable = false, length = 30)
+  private DepositStatus depositStatus = DepositStatus.UNPAID;
+
   @NotNull(message = "Start date is required")
   @Column(name = "start_date", nullable = false)
   private Instant startDate;

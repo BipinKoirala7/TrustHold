@@ -1,5 +1,6 @@
 package com.trusthold.lease.dtos;
 
+import com.trusthold.lease.model.Activity;
 import com.trusthold.shared.dtos.DtoValidationTestSupport;
 import jakarta.validation.ConstraintViolation;
 import org.junit.jupiter.api.DisplayName;
@@ -21,7 +22,7 @@ public class LeaseActivityEventTests extends DtoValidationTestSupport {
   @DisplayName("valid event has no violations")
   void validEventHasNoViolations() {
     LeaseActivityEvent event =
-        new LeaseActivityEvent(LEASE_ID, "MOVE_OUT_INITIATED", "Tenant started move-out");
+        new LeaseActivityEvent(LEASE_ID, UUID.randomUUID(), Activity.MOVE_OUT_INITIATED, "Tenant started move-out");
 
     assertThat(validator.validate(event)).isEmpty();
   }
@@ -30,7 +31,7 @@ public class LeaseActivityEventTests extends DtoValidationTestSupport {
   @DisplayName("null leaseId is rejected")
   void nullLeaseIdIsRejected() {
     LeaseActivityEvent event =
-        new LeaseActivityEvent(null, "LEASE_CREATED", "Lease created");
+        new LeaseActivityEvent(null, UUID.randomUUID(), Activity.LEASE_CREATED, "Lease created");
 
     Set<ConstraintViolation<LeaseActivityEvent>> violations = validator.validate(event);
 
@@ -46,7 +47,7 @@ public class LeaseActivityEventTests extends DtoValidationTestSupport {
   @DisplayName("blank or null activity is rejected")
   void blankActivityIsRejected(String activity) {
     LeaseActivityEvent event =
-        new LeaseActivityEvent(LEASE_ID, activity, "Some description");
+        new LeaseActivityEvent(LEASE_ID, UUID.randomUUID(), null, "Some description");
 
     Set<ConstraintViolation<LeaseActivityEvent>> violations = validator.validate(event);
 
@@ -62,7 +63,7 @@ public class LeaseActivityEventTests extends DtoValidationTestSupport {
   @DisplayName("blank or null description is rejected")
   void blankDescriptionIsRejected(String description) {
     LeaseActivityEvent event =
-        new LeaseActivityEvent(LEASE_ID, "LEASE_CREATED", description);
+        new LeaseActivityEvent(LEASE_ID, UUID.randomUUID(), Activity.LEASE_CREATED, description);
 
     Set<ConstraintViolation<LeaseActivityEvent>> violations = validator.validate(event);
 
@@ -75,7 +76,7 @@ public class LeaseActivityEventTests extends DtoValidationTestSupport {
   @Test
   @DisplayName("all invalid fields are reported together")
   void allViolationsAreReported() {
-    LeaseActivityEvent event = new LeaseActivityEvent(null, "", " ");
+    LeaseActivityEvent event = new LeaseActivityEvent(null, UUID.randomUUID(), null, " ");
 
     Set<ConstraintViolation<LeaseActivityEvent>> violations = validator.validate(event);
 
@@ -91,10 +92,11 @@ public class LeaseActivityEventTests extends DtoValidationTestSupport {
   @DisplayName("record accessors return the constructed values")
   void accessorsReturnValues() {
     LeaseActivityEvent event =
-        new LeaseActivityEvent(LEASE_ID, "SETTLED", "Admin closed the lease");
+        new LeaseActivityEvent(LEASE_ID, UUID.randomUUID(), Activity.SETTLED, "Admin closed the lease");
 
     assertThat(event.leaseId()).isEqualTo(LEASE_ID);
-    assertThat(event.activity()).isEqualTo("SETTLED");
+    assertThat(event.actorId()).isNotNull();
+    assertThat(event.activity()).isEqualTo(Activity.SETTLED);
     assertThat(event.description()).isEqualTo("Admin closed the lease");
   }
 }

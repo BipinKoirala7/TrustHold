@@ -11,7 +11,9 @@ public enum Activity {
   TENANT_JOINED("Tenant Joined"),
   LEASE_PHOTOS_UPLOADED("Lease Photos Uploaded"),
   LEASE_UPDATED("Lease Updated"),
-  LEASE_DELETED("Lease Deleted");
+  MOVE_OUT_INITIATED("Move Out Initiated"),
+  MOVE_OUT_COMPLETED("Move Out Completed"),
+  SETTLED("Settled");
 
   private final String label;
 

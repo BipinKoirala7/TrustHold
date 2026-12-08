@@ -84,7 +84,7 @@ api.interceptors.response.use(
         await refreshSession();
       } catch (refreshError) {
         // Refresh failed -> session is really gone
-        throw toApiError(refreshError);
+        // do Nothing;
       }
       return api(original); // retry; its own failure goes through this interceptor again
     }

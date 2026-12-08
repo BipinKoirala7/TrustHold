@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PropertySummaryDto } from "./propertySchema";
+import { UserSummaryDto } from "./userSchema";
 
 export type LeaseStatus =
   | "PENDING_TENANT"
@@ -12,6 +13,8 @@ export type LeaseStatus =
   | "CANCELLED"
   | "MOVED_OUT";
 
+export type DepositStatus = "UNPAID" | "PAID" | "RELEASED";
+
 export interface Lease {
   id: string;
   version: number;
@@ -20,6 +23,7 @@ export interface Lease {
   tenantId: string | null;
   monthlyRent: number;
   depositAmount: number;
+  depositStatus: DepositStatus;
   startDate: string;
   endDate: string;
   status: LeaseStatus;
@@ -107,3 +111,35 @@ export const createLeaseSchema = z.object({
 
 export type CreateLeaseValues = z.input<typeof createLeaseSchema>;
 export type CreateLeaseDto = z.infer<typeof createLeaseSchema>;
+
+export const NextAction = {
+  WAIT_FOR_TENANT: "WAIT_FOR_TENANT",
+  PAY_DEPOSIT: "PAY_DEPOSIT",
+  VERIFYING_PAYMENT: "VERIFYING_PAYMENT",
+  WAIT_FOR_DEPOSIT: "WAIT_FOR_DEPOSIT",
+  UPLOAD_MOVE_IN_PHOTOS: "UPLOAD_MOVE_IN_PHOTOS",
+  CONFIRM_MOVE_IN: "CONFIRM_MOVE_IN",
+  WAIT_FOR_MOVE_IN_CONFIRMATION: "WAIT_FOR_MOVE_IN_CONFIRMATION",
+  START_MOVE_OUT: "START_MOVE_OUT",
+  UPLOAD_MOVE_OUT_PHOTOS: "UPLOAD_MOVE_OUT_PHOTOS",
+  CONFIRM_MOVE_OUT: "CONFIRM_MOVE_OUT",
+  WAIT_FOR_MOVE_OUT_CONFIRMATION: "WAIT_FOR_MOVE_OUT_CONFIRMATION",
+  PROPOSE_SETTLEMENT: "PROPOSE_SETTLEMENT",
+  REVIEW_PROPOSAL: "REVIEW_PROPOSAL",
+  WAIT_FOR_OTHER_PARTY: "WAIT_FOR_OTHER_PARTY",
+  WAIT_FOR_ADMIN: "WAIT_FOR_ADMIN",
+  CLOSE_SETTLEMENT: "CLOSE_SETTLEMENT",
+  VIEW_RELEASE: "VIEW_RELEASE",
+} as const;
+
+export type NextAction = (typeof NextAction)[keyof typeof NextAction];
+
+export type LeaseDetailDto = Omit<
+  Lease,
+  "propertyId" | "landlordId" | "tenantId"
+> & {
+  property: PropertySummaryDto;
+  landlord: UserSummaryDto;
+  tenant: UserSummaryDto | null;
+  nextAction: NextAction | null;
+};

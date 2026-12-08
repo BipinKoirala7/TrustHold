@@ -1,7 +1,8 @@
 export { cn } from "cn";
 
-export const formatDeposit = (amount: number) =>
-  `Rs. ${amount.toLocaleString("en-IN")}`;
+export function formatMoney(value: number) {
+  return `Rs. ${Number(value).toLocaleString("en-IN")}`;
+}
 
 export const formatDate = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", {
@@ -21,3 +22,10 @@ export const formatDateTime = (iso: string) =>
     timeZone: "UTC",
     hour12: true,
   }).format(new Date(iso));
+
+export function formatEnum(value: string) {
+  return value
+    .split("_")
+    .map((word) => word[0] + word.slice(1).toLowerCase())
+    .join(" ");
+}

@@ -1,6 +1,7 @@
 package com.trusthold.user.controller;
 
 import com.trusthold.auth.model.AuthUser;
+import com.trusthold.lease.service.LeaseActivityService;
 import com.trusthold.shared.dtos.ApiResponse;
 import com.trusthold.user.service.UserService;
 import com.trusthold.user.dtos.PublicUserDto;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 @Validated
 public class UserController {
   private final UserService userService;
+  private final LeaseActivityService leaseActivityService;
 
   @GetMapping("me")
   @ResponseStatus(HttpStatus.OK)
@@ -30,5 +32,10 @@ public class UserController {
   public ApiResponse<Void> updateUser(@AuthenticationPrincipal AuthUser authUser, @RequestBody @Valid UpdateUserDto updateUserDto){
     userService.updateUser(authUser, updateUserDto);
     return ApiResponse.success();
+  }
+
+  @GetMapping("recent-activity")
+  public ApiResponse<Object> getRecentActivity(@AuthenticationPrincipal AuthUser authUser) {
+    return ApiResponse.success(leaseActivityService.getRecentActivity(authUser));
   }
 }

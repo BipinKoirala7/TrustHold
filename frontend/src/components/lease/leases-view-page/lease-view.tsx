@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { LeasesTable } from "@/components/lease/lease-table";
-import { LeasesTableSkeleton } from "@/components/lease/lease-table-skeleton";
-import { LeasesTableError } from "@/components/lease/lease-table-error";
-import { LeasesTableEmpty } from "@/components/lease/lease-table-empty";
-import { LeasesToolbar } from "@/components/lease/lease-toolbar";
+import { LeasesTable } from "@/components/lease/leases-view-page/lease-table";
+import { LeasesTableSkeleton } from "@/components/lease/leases-view-page/lease-table-skeleton";
+import { LeasesTableError } from "@/components/lease/leases-view-page/lease-table-error";
+import { LeasesTableEmpty } from "@/components/lease/leases-view-page/lease-table-empty";
+import { LeasesToolbar } from "@/components/lease/leases-view-page/lease-toolbar";
 import { getLeases } from "@/lib/api/lease";
 import { LeaseSummaryDto } from "@/lib/schema/leaseSchema";
 import { useQuery } from "@tanstack/react-query";

@@ -23,6 +23,9 @@ public class LeaseActivity {
   @NotNull(message = "Lease is required")
   private UUID leaseId;
 
+  @NotNull(message = "Actor is required")
+  private UUID actorId;
+
   @NotBlank(message = "Activity is required")
   private String activity;
 
