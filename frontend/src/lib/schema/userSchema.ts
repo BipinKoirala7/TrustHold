@@ -9,9 +9,9 @@ export interface PublicUserDto {
   phone: string;
   role: Role;
   authProvider: AuthProvider;
-  lastLogin: string | null; // ISO 8601 Instant
-  createdAt: string; // ISO 8601 Instant
-  updatedAt: string; // ISO 8601 Instant
+  lastLogin: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export type UserSummaryDto = Omit<
@@ -19,8 +19,11 @@ export type UserSummaryDto = Omit<
   "authProvider" | "lastLogin" | "createdAt" | "updatedAt"
 >;
 
-export type Role = "TENANT" | "LANDLORD" | "ADMIN";
-export type AuthProvider = "LOCAL" | "GOOGLE";
+export const RoleEnum = z.enum(["TENANT", "LANDLORD", "ADMIN"]);
+export type Role = z.infer<typeof RoleEnum>;
+
+export const AuthProviderEnum = z.enum(["LOCAL", "GOOGLE"]);
+export type AuthProvider = z.infer<typeof AuthProviderEnum>;
 
 const updateUserSchema = z.object({
   firstName: z.string().trim().min(2, "Please enter your first name"),

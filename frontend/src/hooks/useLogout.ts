@@ -14,7 +14,7 @@ export function useLogout() {
   return useMutation({
     mutationFn: logoutUser,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.me });
+      queryClient.removeQueries({ queryKey: queryKeys.me });
       toast.success("Logged out successfully");
       router.replace(ROUTES.login);
     },
