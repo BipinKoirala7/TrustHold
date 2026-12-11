@@ -20,7 +20,6 @@ export const ROUTES = {
   leases: {
     root: "/leases",
     details: (leaseId: string) => `/leases/${leaseId}`,
-    create: "/leases/create",
     new: "/leases/new",
     invitation: "/leases/invitation",
     edit: (leaseId: string) => `/leases/${leaseId}/edit`,

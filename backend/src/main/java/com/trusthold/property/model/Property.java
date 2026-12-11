@@ -14,10 +14,7 @@ import java.util.UUID;
 
 @Entity
 @Table(
-    name = "properties",
-    indexes = {
-        @Index(name = "idx_property_landlord", columnList = "landlord_id")
-    }
+    name = "properties"
 )
 @Getter
 @Setter

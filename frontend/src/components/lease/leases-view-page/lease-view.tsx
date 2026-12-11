@@ -34,9 +34,12 @@ export function LeasesView() {
       ) : isError ? (
         <LeasesTableError onRetry={() => refetch()} isRetrying={isFetching} />
       ) : data.length === 0 ? (
-        <LeasesTableEmpty />
+        <LeasesTableEmpty
+          header="No Leases Yet"
+          description="Leases you create for your properties will show up here, along with their deposit and move-out status."
+        />
       ) : (
-        <LeasesTable leases={data} />
+        <LeasesTable leases={data} search={search} status={status} />
       )}
     </div>
   );

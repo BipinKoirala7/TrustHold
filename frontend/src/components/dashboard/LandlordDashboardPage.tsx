@@ -4,12 +4,18 @@ import { LandlordRecentActivity } from "./recent-activity/landlord-recent-activi
 import { LandlordStatsGrid } from "./stats/landlord-stats-grid";
 import { GreetingHeader } from "./greeting-header";
 import { useAuth } from "@/hooks/useAuth";
+import { ROUTES } from "@/lib/routes";
+import { redirect } from "next/navigation";
 
 function LandlordDashboardPage() {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
 
   if (!user) {
-    return <div>Loading...</div>;
+    redirect(ROUTES.login);
   }
 
   return (

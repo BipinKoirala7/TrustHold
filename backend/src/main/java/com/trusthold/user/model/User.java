@@ -17,10 +17,6 @@ import java.util.UUID;
         @UniqueConstraint(name = "uk_user_email", columnNames = "email"),
         @UniqueConstraint(name = "uk_user_username", columnNames = "username"),
         @UniqueConstraint(name = "uk_user_provider_id", columnNames = "provider_id")
-    },
-    indexes = {
-        @Index(name = "idx_user_email", columnList = "email"),
-        @Index(name = "idx_user_id", columnList = "id")
     })
 @Getter
 @Setter
@@ -28,11 +24,10 @@ public class User {
 
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
-  @Column(name = "id", nullable = false, updatable = false)
   private UUID id;
 
   // Optional field to store the provider ID (sub) for users authenticated via oauth providers (e.g., Google).
-  @Column(name = "provider_id", unique = true)
+  @Column(name = "provider_id")
   private String providerId;
 
   @NotBlank(message = "First name is required")
@@ -53,7 +48,7 @@ public class User {
       regexp = "^[a-z0-9_-]+$",
       message = "Username can contain only lowercase letters, numbers, underscores, and hyphens"
   )
-  @Column(nullable = false, length = 50, unique = true)
+  @Column(nullable = false, length = 50)
   private String username;
 
   @NotBlank(message = "Email is required")

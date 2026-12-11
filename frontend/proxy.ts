@@ -3,9 +3,7 @@ import { compactVerify } from "jose";
 import { ROUTES } from "@/lib/routes";
 import { Role, RoleEnum } from "@/lib/schema/userSchema";
 import { homePathFor } from "@/lib/api/auth";
-import {
-  accessTokenClaimSchema,
-} from "@/lib/schema/tokenSchema";
+import { accessTokenClaimSchema } from "@/lib/schema/tokenSchema";
 
 const SECRET = process.env.JWT_SECRET!;
 const ISSUER = process.env.JWT_ISSUER!;
@@ -28,13 +26,10 @@ const PUBLIC_ROUTES = [
   ROUTES.google.callback,
 ];
 
-// const AUTHENTICATED_ROUTES = [ROUTES.profile, ROUTES.leases.root];
-
 const LANDLORD_ROUTES = [
   ROUTES.landlord.root,
   ROUTES.properties.root,
   ROUTES.leases.new,
-  ROUTES.leases.create,
 ];
 
 const TENANT_ROUTES = [ROUTES.tenant.root, ROUTES.leases.invitation];
