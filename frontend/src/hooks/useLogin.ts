@@ -2,9 +2,8 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { getCurrentUser, homePathFor, login } from "@/lib/api/auth";
+import { getSession, homePathFor, login } from "@/lib/api/auth";
 import { ApiError, handleError } from "@/lib/api/error";
-import { toast } from "sonner";
 import { LoginUserDto } from "@/lib/schema/authSchema";
 import { queryKeys } from "@/lib/query-cache-key";
 import { PublicUserDto } from "@/lib/schema/userSchema";
@@ -18,7 +17,7 @@ export function useLogin() {
       await login(values);
       const user = await queryClient.query({
         queryKey: queryKeys.me,
-        queryFn: getCurrentUser,
+        queryFn: getSession,
         staleTime: 0,
       });
       if (!user)

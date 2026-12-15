@@ -12,6 +12,7 @@ export default function guestLayout({
   children: React.ReactNode;
 }) {
   const { user, isLoading } = useAuth();
+
   const router = useRouter();
 
   useEffect(() => {

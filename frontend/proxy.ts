@@ -4,6 +4,7 @@ import { ROUTES } from "@/lib/routes";
 import { Role, RoleEnum } from "@/lib/schema/userSchema";
 import { homePathFor } from "@/lib/api/auth";
 import { accessTokenClaimSchema } from "@/lib/schema/tokenSchema";
+import api from "@/lib/api/axios";
 
 const SECRET = process.env.JWT_SECRET!;
 const ISSUER = process.env.JWT_ISSUER!;
@@ -34,6 +35,8 @@ const LANDLORD_ROUTES = [
 
 const TENANT_ROUTES = [ROUTES.tenant.root, ROUTES.leases.invitation];
 
+const KEY = new TextEncoder().encode(SECRET);
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -53,10 +56,24 @@ export async function proxy(request: NextRequest) {
 
   const { claims, expired } = isAuthenticated;
 
-  // If the user has expired access token, axios interceptor will handle the refresh token
-  // flow and retry the request, so we can allow the request to continue
+  // If expired, we make a request to the server for token refresh.
   if (expired) {
-    return NextResponse.next();
+    const setCookies = await refreshTokens(request);
+    if (!setCookies) return redirectToLogin(request);
+
+    for (const c of setCookies) {
+      const [pair] = c.split(";");
+      const i = pair.indexOf("=");
+      request.cookies.set(pair.slice(0, i), pair.slice(i + 1));
+    }
+
+    const response = NextResponse.next({ request });
+
+    for (const cookie of setCookies) {
+      response.headers.append("Set-Cookie", cookie);
+    }
+
+    return response;
   }
 
   // Logged in user are not allowed to visit the guest only routes
@@ -74,10 +91,8 @@ export async function proxy(request: NextRequest) {
 }
 
 async function verifyAccessToken(token: string) {
-  console.log("secret length", SECRET.length); // expected: 88
   try {
-    const key = new TextEncoder().encode(SECRET);
-    const { payload, protectedHeader } = await compactVerify(token, key, {
+    const { payload, protectedHeader } = await compactVerify(token, KEY, {
       algorithms: ["HS256"],
     });
 
@@ -143,6 +158,25 @@ function requiredRoleForPath(pathname: string): Role | null {
   // Admin routes needs to be handled here.
 
   return null;
+}
+
+const REFRESH_TOKEN_PATH = "/api/token/token";
+async function refreshTokens(request: NextRequest) {
+  const url = process.env.NEXT_PUBLIC_API_URL!;
+  try {
+    const refreshTokenUrl = url + REFRESH_TOKEN_PATH;
+    const res = await fetch(refreshTokenUrl, {
+      method: "POST",
+      headers: {
+        cookie: request.headers.get("cookie") ?? "",
+      },
+    });
+
+    if (res.ok) return null;
+    return res.headers.getSetCookie();
+  } catch {
+    return null;
+  }
 }
 
 function redirectToLogin(request: NextRequest) {

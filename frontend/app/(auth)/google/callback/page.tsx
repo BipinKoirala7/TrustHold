@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { getCurrentUser, homePathFor } from "@/lib/api/auth";
+import { getSession, homePathFor } from "@/lib/api/auth";
 import {
   GoogleCallbackStatus,
   type CallbackStatus,
@@ -21,7 +21,7 @@ export default function GoogleCallbackPage() {
     started.current = true;
 
     queryClient
-      .query({ queryKey: queryKeys.me, queryFn: getCurrentUser, staleTime: 0 })
+      .query({ queryKey: queryKeys.me, queryFn: getSession, staleTime: 0 })
       .then((user) => {
         if (user) router.replace(homePathFor(user.role));
         else setStatus("error");

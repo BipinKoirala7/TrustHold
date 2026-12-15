@@ -4,6 +4,7 @@ import api from "./axios";
 import { ApiError } from "./error";
 import { PublicUserDto, Role } from "@/lib/schema/userSchema";
 import { ROUTES } from "@/lib/routes";
+import { cache } from "react";
 
 const REGISTER_PATH = "auth/register";
 export async function registerUser(values: RegisterUerDto): Promise<void> {
@@ -16,7 +17,7 @@ export async function login(values: LoginUserDto): Promise<void> {
 }
 
 const ME_PATH = "user/me";
-export async function getCurrentUser(): Promise<PublicUserDto | null> {
+export const getSession = cache(async (): Promise<PublicUserDto | null> => {
   try {
     const res = await api.get(ME_PATH);
     return res.data.data;
@@ -24,7 +25,7 @@ export async function getCurrentUser(): Promise<PublicUserDto | null> {
     if (e instanceof ApiError && e.status === 401) return null;
     throw e;
   }
-}
+});
 
 const OAUTH_ROLE_PATH = "auth/oauth/register";
 export async function OAuthRoleRegistration(role: Role) {
