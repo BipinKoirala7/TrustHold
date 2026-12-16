@@ -1,8 +1,10 @@
 import { AccountInfoCard } from "@/components/profile/account-info-card";
 import { ChangePasswordCard } from "@/components/profile/change-password-card";
 import { ProfileFormCard } from "@/components/profile/profile-form-card";
+import { requireSession } from "@/lib/api/session";
 
-export default function ProfilePage() {
+export default async function ProfilePage() {
+  const user = await requireSession();
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
@@ -16,10 +18,10 @@ export default function ProfilePage() {
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-6">
-          <ProfileFormCard />
+          <ProfileFormCard user={user} />
           <ChangePasswordCard />
         </div>
-        <AccountInfoCard />
+        <AccountInfoCard user={user} />
       </div>
     </div>
   );

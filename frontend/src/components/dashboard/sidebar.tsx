@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   ChevronUp,
   FileText,
@@ -35,12 +35,16 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/hooks/useAuth";
 import { Logo } from "../brand/logo";
 import { Spinner } from "../ui/spinner";
-import { useEffect } from "react";
 import { useLogout } from "@/hooks/useLogout";
 import { ROUTES } from "@/lib/routes";
+
+type SidebarUser = {
+  firstName: string;
+  lastName: string;
+  role: string;
+};
 
 const activeStyles =
   "data-active:bg-primary data-active:text-primary-foreground data-active:hover:bg-primary/90 data-active:hover:text-primary-foreground " +
@@ -54,18 +58,10 @@ function InsetSeparator() {
   );
 }
 
-export function AppSidebar() {
-  const { user, isLoading } = useAuth();
-  const router = useRouter();
+export function AppSidebar({ user }: { user: SidebarUser }) {
   const pathname = usePathname();
   const { state, isMobile, toggleSidebar } = useSidebar();
   const { mutate, isPending } = useLogout();
-
-  useEffect(() => {
-    if (!isLoading && !user) {
-      router.replace(ROUTES.login);
-    }
-  }, [isLoading, user, router]);
 
   if (!user) {
     return null;
@@ -133,7 +129,7 @@ export function AppSidebar() {
               {user.role === "LANDLORD" && (
                 <SidebarMenuItem>
                   <SidebarMenuButton
-                    tooltip="Admin"
+                    tooltip="Properties"
                     isActive={isActive("/landlord/properties")}
                     className={activeStyles}
                     render={<Link href="/landlord/properties" />}

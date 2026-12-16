@@ -3,6 +3,8 @@ import { cache } from "react";
 import serverApi from "./server-axios";
 import { ApiError } from "./error";
 import type { PublicUserDto } from "@/lib/schema/userSchema";
+import { redirect } from "next/navigation";
+import { ROUTES } from "../routes";
 
 export const getSession = cache(async (): Promise<PublicUserDto | null> => {
   try {
@@ -13,3 +15,9 @@ export const getSession = cache(async (): Promise<PublicUserDto | null> => {
     throw e;
   }
 });
+
+export async function requireSession() {
+  const user = await getSession();
+  if (!user) redirect(ROUTES.login);
+  return user;
+}

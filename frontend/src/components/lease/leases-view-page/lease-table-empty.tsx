@@ -11,7 +11,7 @@ export function LeasesTableEmpty({
   description: string;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-xl px-6 py-14 text-center">
+    <div className="bg-card border border-input flex flex-col items-center justify-center gap-3 rounded-xl px-6 py-14 text-center">
       <div className="flex size-11 items-center justify-center rounded-full bg-muted">
         <FileText className="size-5 text-muted-foreground" />
       </div>

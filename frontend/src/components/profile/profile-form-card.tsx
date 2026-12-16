@@ -7,7 +7,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateUser } from "@/lib/api/user";
 import { Spinner } from "../ui/spinner";
 import { useForm } from "react-hook-form";
-import { UpdateUserDto } from "@/lib/schema/userSchema";
+import { PublicUserDto, UpdateUserDto } from "@/lib/schema/userSchema";
 import { Field, FieldError, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 import { queryKeys } from "@/lib/query-cache-key";
@@ -16,8 +16,7 @@ import { ROUTES } from "@/lib/routes";
 
 const inputClass = "h-12 bg-card px-4 text-base md:text-base border-border";
 
-export function ProfileFormCard() {
-  const { user } = useAuth();
+export function ProfileFormCard({ user }: { user: PublicUserDto }) {
   const queryClient = useQueryClient();
   const {
     register,

@@ -1,35 +1,23 @@
 "use client";
 
-import { useState } from "react";
 import { Filter, Search } from "lucide-react";
-import { PropertyType, propertyTypeLabels } from "@/lib/schema/propertySchema";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import PropertiesTable from "@/components/properties/properties-table";
-import CreatePropertyDialog from "@/components/properties/create-property-dialog";
+} from "../ui/select";
+import { Input } from "../ui/input";
+import PropertiesTable from "./properties-table";
+import { PropertyType, propertyTypeLabels } from "@/lib/schema/propertySchema";
+import { useState } from "react";
 
-function PropertiesPage() {
+export function PropertiesView() {
   const [search, setSearch] = useState("");
   const [type, setType] = useState<PropertyType | "ALL">("ALL");
-
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
-        <div className="flex flex-col">
-          <h1 className="text-2xl font-bold tracking-tight">Properties</h1>
-          <p className="text-muted-foreground">
-            View the properties linked to your leases.
-          </p>
-        </div>
-        <CreatePropertyDialog />
-      </div>
-
+    <>
       <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm sm:flex-row">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -61,8 +49,6 @@ function PropertiesPage() {
       </div>
 
       <PropertiesTable search={search} type={type} />
-    </div>
+    </>
   );
 }
-
-export default PropertiesPage;

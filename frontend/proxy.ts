@@ -56,7 +56,7 @@ export async function proxy(request: NextRequest) {
 
     const url = new URL(ROUTES.sessionRefresh, request.url);
     url.searchParams.set("returnTo", pathname + search);
-    return NextResponse.next();
+    return NextResponse.redirect(url);
   }
 
   const { claims } = session;
