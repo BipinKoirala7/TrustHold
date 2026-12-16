@@ -4,6 +4,7 @@ export const ROUTES = {
   register: "/register",
   forgotPassword: "/forgot-password",
   resetPassword: "/reset-password",
+  sessionRefresh: "/session/refresh",
   google: {
     callback: "/google/callback",
   },

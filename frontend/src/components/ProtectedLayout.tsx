@@ -1,24 +1,13 @@
-"use client";
-
-import { useAuth } from "@/hooks/useAuth";
 import { redirect } from "next/navigation";
-import { Spinner } from "./ui/spinner";
 import { ROUTES } from "@/lib/routes";
+import { getSession } from "@/lib/api/session";
 
-export default function ProtectedLayout({
+export default async function ProtectedLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { user, isLoading } = useAuth();
-
-  if (isLoading) {
-    return (
-      <div className="w-full h-screen flex items-center justify-center">
-        <Spinner />
-      </div>
-    );
-  }
+  const user = await getSession();
 
   if (!user) {
     redirect(ROUTES.login);

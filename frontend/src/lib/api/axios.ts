@@ -14,10 +14,13 @@ type RetryableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
 // Endpoints that must never trigger a refresh attempt
 const NO_REFRESH_URLS = [
-  "/auth/refresh",
-  "/auth/login",
-  "/auth/register",
-  "/admin",
+  "auth/token/refresh",
+  "auth/login",
+  "auth/register",
+  "auth/oauth/register",
+  "auth/forgot-password",
+  "auth/reset-password",
+  "admin",
 ];
 
 let refreshPromise: Promise<void> | null = null;
@@ -39,7 +42,7 @@ function refreshSession(): Promise<void> {
   return refreshPromise;
 }
 
-function toApiError(error: unknown): ApiError {
+export function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error;
 
   if (!axios.isAxiosError<ApiErrorResponse>(error)) {
@@ -73,6 +76,7 @@ api.interceptors.response.use(
     const original = error?.config as RetryableConfig | undefined;
 
     const shouldRefresh =
+      typeof window !== "undefined" &&
       apiError.status === 401 &&
       original &&
       !original._retry &&
