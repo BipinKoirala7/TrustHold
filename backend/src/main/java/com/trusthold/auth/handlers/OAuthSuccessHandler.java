@@ -135,11 +135,13 @@ public class OAuthSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
           return;
         }
 
-        String username = givenName.toLowerCase() + "_" + familyName.toLowerCase() + (int) (Math.random() * 9000 + 1000);
+        String username = givenName.toLowerCase().trim() + "_" + familyName.toLowerCase().trim() + (int) (Math.random() * 9000 + 1000);
         // Create username until it is unique
         while(userService.existsByUsername(username)) {
-          username = givenName.toLowerCase() + "_" + familyName.toLowerCase() + (int) (Math.random() * 9000 + 1000);
+          username = givenName.toLowerCase().trim() + "_" + familyName.toLowerCase().trim() + (int) (Math.random() * 9000 + 1000);
         }
+
+        log.debug("Generated username: {}", username);
 
         RegisterOAuthUserDto registerOAuthUserDto = new RegisterOAuthUserDto(providerId, givenName, familyName, username, email, role);
         loginAndRedirect(authService.registerOAuthUser(registerOAuthUserDto), response);
