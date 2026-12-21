@@ -6,9 +6,10 @@ import type { PublicUserDto } from "@/lib/schema/userSchema";
 import { redirect } from "next/navigation";
 import { ROUTES } from "../routes";
 
+const ME_PATH = "user/me";
 export const getSession = cache(async (): Promise<PublicUserDto | null> => {
   try {
-    const res = await serverApi.get("user/me");
+    const res = await serverApi.get(ME_PATH);
     return res.data.data;
   } catch (e) {
     if (e instanceof ApiError && e.status === 401) return null;
