@@ -14,11 +14,7 @@ import java.util.UUID;
 
 @Entity
 @Table(
-    name = "proposals",
-    indexes = {
-        @Index(name = "idx_sp_lease", columnList = "lease_id"),
-        @Index(name = "idx_sp_lease_status", columnList = "lease_id, status")
-    }
+    name = "proposals"
 )
 @Getter
 @Setter

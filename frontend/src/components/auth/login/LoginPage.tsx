@@ -13,7 +13,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 
 const OAUTH_ERRORS: Record<string, string> = {
   wrong_provider:
-    "This email is already registered with a password. Please log in with your email and password.",
+    "This email is already registered. Please log in with your email and password.",
   role: "Please choose a role on the sign-up page before continuing with Google.",
 };
 
@@ -23,6 +23,7 @@ export default function LoginPageView() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const error = searchParams.get("error");
+  const redirectTo = searchParams.get("redirectTo");
 
   useEffect(() => {
     if (!error) return;

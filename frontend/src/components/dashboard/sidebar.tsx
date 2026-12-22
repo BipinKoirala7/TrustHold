@@ -61,9 +61,14 @@ export function AppSidebar() {
   const { state, isMobile, toggleSidebar } = useSidebar();
   const { mutate, isPending } = useLogout();
 
+  useEffect(() => {
+    if (!isLoading && !user) {
+      router.replace(ROUTES.login);
+    }
+  }, [isLoading, user, router]);
+
   if (!user) {
-    router.replace(ROUTES.login);
-    return;
+    return null;
   }
   const basePath =
     user.role === "LANDLORD"
@@ -83,12 +88,6 @@ export function AppSidebar() {
   // The dashboard link only matches exactly, the rest match their sub-pages too
   const isActive = (href: string) =>
     href === basePath ? pathname === href : pathname.startsWith(href);
-
-  useEffect(() => {
-    if (!isLoading && !user) {
-      router.replace(ROUTES.login);
-    }
-  }, [isLoading, user, router]);
 
   return (
     <Sidebar collapsible="icon">

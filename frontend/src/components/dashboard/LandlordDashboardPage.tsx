@@ -1,15 +1,15 @@
-"use client";
-
 import { LandlordRecentActivity } from "./recent-activity/landlord-recent-activity";
 import { LandlordStatsGrid } from "./stats/landlord-stats-grid";
 import { GreetingHeader } from "./greeting-header";
-import { useAuth } from "@/hooks/useAuth";
+import { ROUTES } from "@/lib/routes";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/api/auth";
 
-function LandlordDashboardPage() {
-  const { user } = useAuth();
+async function LandlordDashboardPage() {
+  const user = await getSession();
 
   if (!user) {
-    return <div>Loading...</div>;
+    redirect(ROUTES.login);
   }
 
   return (
