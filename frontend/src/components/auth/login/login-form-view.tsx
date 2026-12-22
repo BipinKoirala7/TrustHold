@@ -11,14 +11,6 @@ const loginParams = z.object({
   returnTo: z.string().optional().catch(undefined),
 });
 
-const OAUTH_ERRORS: Record<string, string> = {
-  wrong_provider:
-    "This email is already registered. Please log in with your email and password.",
-  role: "Please choose a role on the sign-up page before continuing with Google.",
-};
-
-const DEFAULT_OAUTH_ERROR = "Please try again or use email and password.";
-
 export default async function LoginFormView({
   searchParams,
 }: {
@@ -36,23 +28,6 @@ export default async function LoginFormView({
       <p className="mt-2 text-muted-foreground">
         Sign in to manage your leases and deposit activity.
       </p>
-      {error && <ErrorToast error={error} />}
-      {/* (
-      <div
-        role="alert"
-        className="mt-6 flex gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"
-      >
-        <CircleAlert className="size-5 shrink-0 text-destructive" aria-hidden />
-        <div>
-          <p className="font-semibold text-destructive/75">
-            Google sign-in failed
-          </p>
-          <p className="mt-1 text-muted-foreground">
-            {OAUTH_ERRORS[error] ?? DEFAULT_OAUTH_ERROR}
-          </p>
-        </div>
-      </div>
-      ) */}
       <div className="mt-8 flex flex-col gap-6">
         <GoogleButton />
         <OrDivider />
@@ -66,6 +41,7 @@ export default async function LoginFormView({
         >
           Create an account
         </Link>
+        {error && <ErrorToast error={error} />}
       </p>
     </div>
   );

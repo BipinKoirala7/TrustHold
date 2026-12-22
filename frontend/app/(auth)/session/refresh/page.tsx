@@ -4,12 +4,15 @@ import { useEffect, useRef } from "react";
 import BrandSpinner from "@/components/brand/BrandSpinner";
 import { ROUTES } from "@/lib/routes";
 import { refreshToken } from "@/lib/api/auth";
+import { useRouter } from "next/navigation";
 
 function safeReturnTo() {
   const raw =
     new URLSearchParams(window.location.search).get("returnTo") ?? "/";
   const url = new URL(raw, window.location.origin);
-  return url.origin === window.location.origin ? url.href : "/";
+  return url.origin === window.location.origin
+    ? url.pathname + url.search + url.hash
+    : "/";
 }
 
 export default function SessionRefreshPage() {
@@ -24,7 +27,11 @@ export default function SessionRefreshPage() {
 
     refreshToken()
       .then(() => window.location.replace(returnTo))
-      .catch(() => window.location.replace(ROUTES.login));
+      .catch(() => {
+        const url = new URL(ROUTES.login, window.location.origin);
+        url.searchParams.set("returnTo", returnTo);
+        window.location.replace(url);
+      });
   }, []);
 
   return (
