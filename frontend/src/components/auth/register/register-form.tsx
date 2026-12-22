@@ -9,7 +9,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { GoogleButton } from "@/components/auth/google-button";
 import { OrDivider } from "@/components/auth/or-divider";
 import { PasswordInput } from "@/components/auth/password-input";
-import { RoleSelector } from "@/components/auth/role-selector";
+import { RoleSelector } from "@/components/auth/register/role-selector";
 import {
   registerSchema,
   RegisterUerDto,

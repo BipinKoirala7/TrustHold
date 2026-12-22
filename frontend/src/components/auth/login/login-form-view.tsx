@@ -1,12 +1,10 @@
 import Link from "next/link";
-import { AuthShowcase } from "@/components/auth/auth-showcase";
-import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
 import { GoogleButton } from "@/components/auth/google-button";
 import { LoginForm } from "@/components/auth/login/login-form";
 import { OrDivider } from "@/components/auth/or-divider";
 import { ROUTES } from "@/lib/routes";
 import { z } from "zod";
-import { CircleAlert } from "lucide-react";
+import { ErrorToast } from "../ErrorToast";
 
 const loginParams = z.object({
   error: z.string().optional().catch(undefined),
@@ -31,40 +29,35 @@ export default async function LoginFormView({
   const returnTo = parsedParams.returnTo;
 
   return (
-    <>
+    <div>
       <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
         Welcome back
       </h1>
       <p className="mt-2 text-muted-foreground">
         Sign in to manage your leases and deposit activity.
       </p>
-
-      {error && (
-        <div
-          role="alert"
-          className="mt-6 flex gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"
-        >
-          <CircleAlert
-            className="size-5 shrink-0 text-destructive"
-            aria-hidden
-          />
-          <div>
-            <p className="font-semibold text-destructive/75">
-              Google sign-in failed
-            </p>
-            <p className="mt-1 text-muted-foreground">
-              {OAUTH_ERRORS[error] ?? DEFAULT_OAUTH_ERROR}
-            </p>
-          </div>
+      {error && <ErrorToast error={error} />}
+      {/* (
+      <div
+        role="alert"
+        className="mt-6 flex gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"
+      >
+        <CircleAlert className="size-5 shrink-0 text-destructive" aria-hidden />
+        <div>
+          <p className="font-semibold text-destructive/75">
+            Google sign-in failed
+          </p>
+          <p className="mt-1 text-muted-foreground">
+            {OAUTH_ERRORS[error] ?? DEFAULT_OAUTH_ERROR}
+          </p>
         </div>
-      )}
-
+      </div>
+      ) */}
       <div className="mt-8 flex flex-col gap-6">
         <GoogleButton />
         <OrDivider />
         <LoginForm returnTo={returnTo} />
       </div>
-
       <p className="mt-8 text-center text-sm text-muted-foreground">
         New to TrustHold?{" "}
         <Link
@@ -74,6 +67,6 @@ export default async function LoginFormView({
           Create an account
         </Link>
       </p>
-    </>
+    </div>
   );
 }
