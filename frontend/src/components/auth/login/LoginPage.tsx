@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { AuthShowcase } from "@/components/auth/auth-showcase";
 import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
@@ -7,9 +5,13 @@ import { GoogleButton } from "@/components/auth/google-button";
 import { LoginForm } from "@/components/auth/login/login-form";
 import { OrDivider } from "@/components/auth/or-divider";
 import { ROUTES } from "@/lib/routes";
-import { handleErrorMessage } from "@/lib/api/error";
-import { useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { z } from "zod";
+import { CircleAlert } from "lucide-react";
+
+const loginParams = z.object({
+  error: z.string().optional().catch(undefined),
+  returnTo: z.string().optional().catch(undefined),
+});
 
 const OAUTH_ERRORS: Record<string, string> = {
   wrong_provider:
@@ -19,23 +21,14 @@ const OAUTH_ERRORS: Record<string, string> = {
 
 const DEFAULT_OAUTH_ERROR = "Please try again or use email and password.";
 
-export default function LoginPageView() {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const error = searchParams.get("error");
-  const redirectTo = searchParams.get("redirectTo");
-
-  useEffect(() => {
-    if (!error) return;
-
-    handleErrorMessage(
-      "Google sign-in failed",
-      OAUTH_ERRORS[error] ?? DEFAULT_OAUTH_ERROR,
-    );
-
-    // remove ?error=... so a refresh doesn't show the toast again
-    router.replace(ROUTES.login);
-  }, [error, router]);
+export default async function LoginPageView({
+  searchParams,
+}: {
+  searchParams: PageProps<"/login">["searchParams"];
+}) {
+  const parsedParams = loginParams.parse(await searchParams);
+  const error = parsedParams.error;
+  const returnTo = parsedParams.returnTo;
 
   return (
     <AuthSplitLayout
@@ -46,7 +39,7 @@ export default function LoginPageView() {
           caption="Built for calmer rental relationships"
         />
       }
-      footer="By continuing, you agree to TrustHold’s Terms and Privacy Policy."
+      footer="By continuing, you agree to TrustHold's Terms and Privacy Policy."
     >
       <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
         Welcome back
@@ -55,10 +48,30 @@ export default function LoginPageView() {
         Sign in to manage your leases and deposit activity.
       </p>
 
+      {error && (
+        <div
+          role="alert"
+          className="mt-6 flex gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"
+        >
+          <CircleAlert
+            className="size-5 shrink-0 text-destructive"
+            aria-hidden
+          />
+          <div>
+            <p className="font-semibold text-destructive/75">
+              Google sign-in failed
+            </p>
+            <p className="mt-1 text-muted-foreground">
+              {OAUTH_ERRORS[error] ?? DEFAULT_OAUTH_ERROR}
+            </p>
+          </div>
+        </div>
+      )}
+
       <div className="mt-8 flex flex-col gap-6">
         <GoogleButton />
         <OrDivider />
-        <LoginForm />
+        <LoginForm returnTo={returnTo} />
       </div>
 
       <p className="mt-8 text-center text-sm text-muted-foreground">

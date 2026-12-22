@@ -2,7 +2,7 @@ import Image from "next/image";
 import { ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-import loginImage from "~/public/img1.avif";
+import loginImage from "~/public/login-image.png";
 
 type AuthShowcaseProps = {
   quote: string;
@@ -24,6 +24,7 @@ export function AuthShowcase({ quote, caption, className }: AuthShowcaseProps) {
         fill
         sizes="50vw"
         className="-z-20 object-cover grayscale"
+        loading="eager"
       />
       <div
         aria-hidden
