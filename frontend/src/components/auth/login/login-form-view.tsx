@@ -21,7 +21,7 @@ const OAUTH_ERRORS: Record<string, string> = {
 
 const DEFAULT_OAUTH_ERROR = "Please try again or use email and password.";
 
-export default async function LoginPageView({
+export default async function LoginFormView({
   searchParams,
 }: {
   searchParams: PageProps<"/login">["searchParams"];
@@ -31,16 +31,7 @@ export default async function LoginPageView({
   const returnTo = parsedParams.returnTo;
 
   return (
-    <AuthSplitLayout
-      panel={
-        <AuthShowcase
-          className="hidden lg:flex"
-          quote="A clear record, secure funds, and agreement from both sides — exactly how deposits should work."
-          caption="Built for calmer rental relationships"
-        />
-      }
-      footer="By continuing, you agree to TrustHold's Terms and Privacy Policy."
-    >
+    <>
       <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
         Welcome back
       </h1>
@@ -83,6 +74,6 @@ export default async function LoginPageView({
           Create an account
         </Link>
       </p>
-    </AuthSplitLayout>
+    </>
   );
 }
