@@ -4,7 +4,7 @@ import { LoginForm } from "@/components/auth/login/login-form";
 import { OrDivider } from "@/components/auth/or-divider";
 import { ROUTES } from "@/lib/routes";
 import { z } from "zod";
-import { ErrorToast } from "../ErrorToast";
+import { ErrorToast } from "@/components/auth/ErrorToast";
 
 const loginParams = z.object({
   error: z.string().optional().catch(undefined),

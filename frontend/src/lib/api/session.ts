@@ -4,7 +4,7 @@ import serverApi from "./server-axios";
 import { ApiError } from "./error";
 import type { PublicUserDto } from "@/lib/schema/userSchema";
 import { redirect } from "next/navigation";
-import { ROUTES } from "../routes";
+import { ROUTES } from "@/lib/routes";
 
 const ME_PATH = "user/me";
 export const getSession = cache(async (): Promise<PublicUserDto | null> => {

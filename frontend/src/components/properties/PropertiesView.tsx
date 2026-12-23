@@ -7,8 +7,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../ui/select";
-import { Input } from "../ui/input";
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import PropertiesTable from "./properties-table";
 import { PropertyType, propertyTypeLabels } from "@/lib/schema/propertySchema";
 import { useState } from "react";

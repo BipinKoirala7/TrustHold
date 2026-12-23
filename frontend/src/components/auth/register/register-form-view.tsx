@@ -2,7 +2,7 @@ import { ROUTES } from "@/lib/routes";
 import { RegisterForm } from "./register-form";
 import Link from "next/link";
 import { z } from "zod";
-import { ErrorToast } from "../ErrorToast";
+import { ErrorToast } from "@/components/auth/ErrorToast";
 
 const registerParams = z.object({
   error: z.string().optional().catch(undefined),

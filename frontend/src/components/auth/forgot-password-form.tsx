@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Button, buttonVariants } from "../ui/button";
-import { Input } from "../ui/input";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { cn } from "cn";
 import { useState } from "react";
 import { forgotPassword } from "@/lib/api/auth";
 import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
-import { Spinner } from "../ui/spinner";
+import { Spinner } from "@/components/ui/spinner";
 import { ApiError } from "next/dist/server/api-utils";
 import { ROUTES } from "@/lib/routes";
 

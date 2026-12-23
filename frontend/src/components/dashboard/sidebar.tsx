@@ -35,8 +35,8 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { Logo } from "../brand/logo";
-import { Spinner } from "../ui/spinner";
+import { Logo } from "@/components/brand/logo";
+import { Spinner } from "@/components/ui/spinner";
 import { useLogout } from "@/hooks/useLogout";
 import { ROUTES } from "@/lib/routes";
 
