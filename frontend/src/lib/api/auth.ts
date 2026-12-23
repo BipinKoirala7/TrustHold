@@ -16,6 +16,11 @@ export async function login(values: LoginUserDto): Promise<void> {
   await api.post(LOGIN_PATH, values);
 }
 
+const REFRESH_TOKEN = "auth/token/refresh";
+export async function refreshToken() {
+  await api.post(REFRESH_TOKEN);
+}
+
 const ME_PATH = "user/me";
 export const getSession = cache(async (): Promise<PublicUserDto | null> => {
   try {

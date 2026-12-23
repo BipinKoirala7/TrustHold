@@ -6,8 +6,8 @@ import {
   LeaseStatus,
   leaseStatusMeta,
   LeaseSummaryDto,
-} from "../schema/leaseSchema";
-import { LeaseActivityDto } from "../schema/leaseActivity";
+} from "@/lib/schema/leaseSchema";
+import { LeaseActivityDto } from "@/lib/schema/leaseActivity";
 
 export const leaseStatusOptions = [
   { value: "all", label: "All statuses" },

@@ -11,11 +11,18 @@ import { PasswordInput } from "@/components/auth/password-input";
 import { loginSchema, type LoginUserDto } from "@/lib/schema/authSchema";
 import { useLogin } from "@/hooks/useLogin";
 import { ROUTES } from "@/lib/routes";
+import { useRouter } from "next/navigation";
 
 const inputClass = "h-12 bg-card px-4 text-base md:text-base border-border";
 
-export function LoginForm() {
-  const { mutate, isPending } = useLogin();
+export function LoginForm({ returnTo }: { returnTo?: string }) {
+  const router = useRouter();
+  const { mutate, isPending } = useLogin(returnTo);
+
+  // if (returnTo && returnTo.startsWith("/")) {
+  //   returnTo = window.location.origin + returnTo;
+  //   router.push(returnTo);
+  // }
 
   const {
     register,

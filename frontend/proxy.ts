@@ -4,7 +4,6 @@ import { ROUTES } from "@/lib/routes";
 import { Role, RoleEnum } from "@/lib/schema/userSchema";
 import { homePathFor } from "@/lib/api/auth";
 import { accessTokenClaimSchema } from "@/lib/schema/tokenSchema";
-import api from "@/lib/api/axios";
 
 const SECRET = process.env.JWT_SECRET!;
 const ISSUER = process.env.JWT_ISSUER!;
@@ -15,16 +14,17 @@ if (!SECRET || !ISSUER || !AUDIENCE) {
   throw new Error("JWT_SECRET, JWT_ISSUER or JWT_AUDIENCE is missing");
 }
 
-const GUEST_ONLY_ROUTES = [
-  ROUTES.login,
-  ROUTES.register,
-  ROUTES.forgotPassword,
-];
-
 const PUBLIC_ROUTES = [
   ROUTES.home,
   ROUTES.resetPassword,
   ROUTES.google.callback,
+  ROUTES.sessionRefresh,
+];
+
+const GUEST_ONLY_ROUTES = [
+  ROUTES.login,
+  ROUTES.register,
+  ROUTES.forgotPassword,
 ];
 
 const LANDLORD_ROUTES = [
@@ -38,43 +38,28 @@ const TENANT_ROUTES = [ROUTES.tenant.root, ROUTES.leases.invitation];
 const KEY = new TextEncoder().encode(SECRET);
 
 export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
 
   if (isPublicRoute(pathname)) {
     return NextResponse.next();
   }
 
   const accessToken = request.cookies.get(ACCESS_COOKIE)?.value;
+  const session = accessToken ? await verifyAccessToken(accessToken) : null;
   const isGuestOnly = isGuestOnlyRoute(pathname);
-  const isAuthenticated = accessToken
-    ? await verifyAccessToken(accessToken)
-    : null;
 
-  if (!isAuthenticated) {
-    return isGuestOnly ? NextResponse.next() : redirectToLogin(request);
+  if (!session || session.expired) {
+    if (isGuestOnly) return NextResponse.next();
+
+    // token is present but invalid: refreshing isn't the answer
+    if (accessToken && !session) return redirectToLogin(request);
+
+    const url = new URL(ROUTES.sessionRefresh, request.url);
+    url.searchParams.set("returnTo", pathname + search);
+    return NextResponse.redirect(url);
   }
 
-  const { claims, expired } = isAuthenticated;
-
-  // If expired, we make a request to the server for token refresh.
-  if (expired) {
-    const setCookies = await refreshTokens(request);
-    if (!setCookies) return redirectToLogin(request);
-
-    for (const c of setCookies) {
-      const [pair] = c.split(";");
-      const i = pair.indexOf("=");
-      request.cookies.set(pair.slice(0, i), pair.slice(i + 1));
-    }
-
-    const response = NextResponse.next({ request });
-
-    for (const cookie of setCookies) {
-      response.headers.append("Set-Cookie", cookie);
-    }
-
-    return response;
-  }
+  const { claims } = session;
 
   // Logged in user are not allowed to visit the guest only routes
   if (isGuestOnly) {
@@ -116,7 +101,7 @@ async function verifyAccessToken(token: string) {
 
     return {
       claims,
-      expired: claims.exp <= now,
+      expired: claims.exp <= now + 10,
     };
   } catch (error) {
     console.warn("Token verification failed", error);
@@ -158,25 +143,6 @@ function requiredRoleForPath(pathname: string): Role | null {
   // Admin routes needs to be handled here.
 
   return null;
-}
-
-const REFRESH_TOKEN_PATH = "/api/token/token";
-async function refreshTokens(request: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_API_URL!;
-  try {
-    const refreshTokenUrl = url + REFRESH_TOKEN_PATH;
-    const res = await fetch(refreshTokenUrl, {
-      method: "POST",
-      headers: {
-        cookie: request.headers.get("cookie") ?? "",
-      },
-    });
-
-    if (res.ok) return null;
-    return res.headers.getSetCookie();
-  } catch {
-    return null;
-  }
 }
 
 function redirectToLogin(request: NextRequest) {

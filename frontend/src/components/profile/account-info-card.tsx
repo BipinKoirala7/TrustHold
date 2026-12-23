@@ -4,11 +4,9 @@ import { UserRound } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { redirect } from "next/navigation";
 import { ROUTES } from "@/lib/routes";
+import { PublicUserDto } from "@/lib/schema/userSchema";
 
-export function AccountInfoCard() {
-  const { user } = useAuth();
-
-  if (!user) return redirect(ROUTES.login);
+export function AccountInfoCard({ user }: { user: PublicUserDto }) {
   return (
     <aside className="rounded-xl border bg-card p-6 shadow-sm">
       <div className="flex items-center gap-3">

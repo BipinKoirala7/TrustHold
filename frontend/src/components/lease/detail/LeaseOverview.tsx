@@ -30,7 +30,7 @@ export function LeaseOverview() {
     { label: "Lease start", value: formatDate(lease.startDate) },
     {
       label: "Lease end",
-      value: lease.endDate ? formatDate(lease.endDate) : "—",
+      value: lease.endDate ? formatDate(lease.endDate) : "-",
     },
     {
       label: "Move-in date",
@@ -45,7 +45,7 @@ export function LeaseOverview() {
         lease.nextAction && "lg:grid-cols-[1fr_20rem]",
       )}
     >
-      <div className="space-y-6">
+      <div className="flex flex-col gap-6">
         <Card>
           <CardHeader>
             <CardTitle>Lease terms</CardTitle>

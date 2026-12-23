@@ -28,17 +28,17 @@ export function LeaseShell({ children }: { children: React.ReactNode }) {
 
   if (isPending) {
     return (
-      <div className="space-y-6 p-6">
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-28 w-full" />
-        <Skeleton className="h-64 w-full" />
+      <div className="flex flex-col gap-6 p-4">
+        <Skeleton className="h-24 w-full bg-muted" />
+        <Skeleton className="h-28 w-full bg-muted" />
+        <Skeleton className="h-64 w-full bg-muted" />
       </div>
     );
   }
 
   if (isError || !lease) {
     return (
-      <div className="flex flex-col items-center gap-3 p-6 text-center">
+      <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-6 text-center">
         <h2 className="text-lg font-semibold">
           {isError ? "We couldn't load this lease" : "Lease not found"}
         </h2>
@@ -55,7 +55,7 @@ export function LeaseShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="flex flex-col gap-6 p-4">
       <LeaseHeader lease={lease} />
       <LeaseStepper status={lease.status} />
       <LeaseTabs leaseId={leaseId} />

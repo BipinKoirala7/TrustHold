@@ -8,7 +8,7 @@ import { LoginUserDto } from "@/lib/schema/authSchema";
 import { queryKeys } from "@/lib/query-cache-key";
 import { PublicUserDto } from "@/lib/schema/userSchema";
 
-export function useLogin() {
+export function useLogin(returnTo?: string) {
   const queryClient = useQueryClient();
   const router = useRouter();
 
@@ -28,7 +28,16 @@ export function useLogin() {
         );
       return user;
     },
-    onSuccess: (user) => router.replace(homePathFor(user.role)),
+    onSuccess: (user) => {
+      if (returnTo) {
+        const url = new URL(returnTo, window.location.origin);
+        if (url.origin === window.location.origin) {
+          router.push(url.pathname + url.search + url.hash);
+          return;
+        }
+      }
+      router.replace(homePathFor(user.role));
+    },
     onError: (error) => handleError(error, "Login in Failed"),
   });
 }

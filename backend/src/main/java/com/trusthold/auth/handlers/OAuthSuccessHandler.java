@@ -121,7 +121,7 @@ public class OAuthSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
         Object roleObj = session != null ? session.getAttribute("registrationRole") : null;
 
         if(roleObj == null) {
-          fail(response, "registration role is null", "role");
+          response.sendRedirect(frontendUrl + "/register?error=role");
           return;
         }
 
@@ -131,15 +131,18 @@ public class OAuthSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
           log.debug("Role from the session: {}", role);
           session.invalidate();
         } catch (IllegalArgumentException | ClassCastException e) {
-          fail(response, "invalid registration role in session", "role");
+          log.warn("OAuth login rejected: invalid registration role in session");
+          response.sendRedirect(frontendUrl + "/register?error=role");
           return;
         }
 
-        String username = givenName.toLowerCase() + "_" + familyName.toLowerCase() + (int) (Math.random() * 9000 + 1000);
+        String username = givenName.toLowerCase().trim() + "_" + familyName.toLowerCase().trim() + (int) (Math.random() * 9000 + 1000);
         // Create username until it is unique
         while(userService.existsByUsername(username)) {
-          username = givenName.toLowerCase() + "_" + familyName.toLowerCase() + (int) (Math.random() * 9000 + 1000);
+          username = givenName.toLowerCase().trim() + "_" + familyName.toLowerCase().trim() + (int) (Math.random() * 9000 + 1000);
         }
+
+        log.debug("Generated username: {}", username);
 
         RegisterOAuthUserDto registerOAuthUserDto = new RegisterOAuthUserDto(providerId, givenName, familyName, username, email, role);
         loginAndRedirect(authService.registerOAuthUser(registerOAuthUserDto), response);

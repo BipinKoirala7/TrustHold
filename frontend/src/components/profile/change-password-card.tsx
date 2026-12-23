@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import Link from "next/link";
-import { buttonVariants } from "../ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { ROUTES } from "@/lib/routes";
 
 export function ChangePasswordCard() {

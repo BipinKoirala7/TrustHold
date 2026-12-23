@@ -3,7 +3,7 @@
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useMutation } from "@tanstack/react-query";
-import { Spinner } from "../ui/spinner";
+import { Spinner } from "@/components/ui/spinner";
 import { OAuthRoleRegistration } from "@/lib/api/auth";
 import { Role } from "@/lib/schema/userSchema";
 import { toast } from "sonner";

@@ -2,7 +2,7 @@ import {
   CreatePropertyDto,
   Property,
   PropertyDetailsDto,
-} from "../schema/propertySchema";
+} from "@/lib/schema/propertySchema";
 import { ApiResponse } from "./api";
 import api from "./axios";
 
