@@ -1,16 +1,16 @@
 package com.trusthold.auth.service;
 
 import com.trusthold.config.JwtConfig;
-import com.trusthold.shared.exception.UserException;
-import com.trusthold.shared.exception.AppException;
 import com.trusthold.user.model.Role;
 import com.trusthold.user.model.User;
+import com.trusthold.user.service.UserHelper;
 import com.trusthold.user.service.UserService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import io.jsonwebtoken.security.WeakKeyException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -19,20 +19,16 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import io.jsonwebtoken.security.WeakKeyException;
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Date;
 import java.util.UUID;
 
-import static com.trusthold.config.JwtConfig.ACCESS_TYPE;
-import static com.trusthold.config.JwtConfig.REFRESH_TYPE;
-import static com.trusthold.config.JwtConfig.TOKEN_TYPE;
+import static com.trusthold.config.JwtConfig.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 public class JwtServiceTests {
@@ -42,6 +38,9 @@ public class JwtServiceTests {
   private static final String AUDIENCE = "trusthold-app";
   private static final long ACCESS_TOKEN_EXPIRATION = 3600;
   private static final long REFRESH_TOKEN_EXPIRATION = 86400;
+
+  @Mock
+  private UserHelper userHelper;
 
   @Mock
   private UserService userService;
@@ -156,7 +155,6 @@ public class JwtServiceTests {
 
       // Act & Assert
       assertThrows(JwtException.class, () -> underTest.validateRefreshToken(invalidToken));
-      verify(userService, never()).getUserById(any(UUID.class));
     }
 
     @Test
@@ -166,7 +164,6 @@ public class JwtServiceTests {
 
       // Act & Assert
       assertThrows(JwtException.class, () -> underTest.validateRefreshToken(malformedToken));
-      verify(userService, never()).getUserById(any(UUID.class));
     }
 
     @Test
@@ -184,7 +181,6 @@ public class JwtServiceTests {
 
       // Act & Assert
       assertThrows(ExpiredJwtException.class, () -> underTest.validateRefreshToken(expiredToken));
-      verify(userService, never()).getUserById(any(UUID.class));
     }
 
     @Test
@@ -193,45 +189,6 @@ public class JwtServiceTests {
       // Act & Assert
       JwtException ex = assertThrows(JwtException.class, () -> underTest.validateRefreshToken(validAccessToken));
       assertThat(ex.getMessage()).isEqualTo("Not a refresh token");
-      verify(userService, never()).getUserById(any(UUID.class));
-    }
-
-    @Test
-    void shouldThrowAppException_whenUserNotFound() {
-      // Arrange
-      when(userService.getUserById(user.getId())).thenThrow(new AppException(UserException.USER_NOT_FOUND));
-
-      // Act & Assert
-      AppException ex = assertThrows(AppException.class, () -> underTest.validateRefreshToken(validRefreshToken));
-      assertThat(ex.getCode()).isEqualTo(UserException.USER_NOT_FOUND);
-      verify(userService).getUserById(user.getId());
-    }
-
-    @Test
-    void shouldThrowAppException_whenUserServiceThrowsDatabaseError() {
-      // Arrange — simulate a generic DB error wrapped in a RuntimeException
-      when(userService.getUserById(user.getId()))
-          .thenThrow(new RuntimeException("Database connection failed"));
-
-      // Act & Assert
-      RuntimeException ex = assertThrows(RuntimeException.class, () -> underTest.validateRefreshToken(validRefreshToken));
-      assertThat(ex.getMessage()).isEqualTo("Database connection failed");
-      verify(userService).getUserById(user.getId());
-    }
-
-    @Test
-    void shouldReturnUser_whenRefreshTokenIsValid() {
-      // Arrange
-      when(userService.getUserById(user.getId())).thenReturn(user);
-
-      // Act
-      User result = underTest.validateRefreshToken(validRefreshToken);
-
-      // Assert
-      assertThat(result).isNotNull();
-      assertThat(result.getId()).isEqualTo(user.getId());
-      assertThat(result.getEmail()).isEqualTo(user.getEmail());
-      verify(userService).getUserById(user.getId());
     }
   }
 

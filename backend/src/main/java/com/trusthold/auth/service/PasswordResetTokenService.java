@@ -5,13 +5,13 @@ import com.trusthold.auth.dtos.ResetPasswordDto;
 import com.trusthold.auth.model.PasswordResetToken;
 import com.trusthold.auth.repository.PasswordResetTokenRepository;
 import com.trusthold.mail.events.PasswordResetEvent;
+import com.trusthold.shared.exception.AppException;
 import com.trusthold.shared.exception.AuthException;
 import com.trusthold.shared.exception.UserException;
-import com.trusthold.shared.exception.AppException;
 import com.trusthold.shared.service.TokenService;
 import com.trusthold.user.model.User;
 import com.trusthold.user.repository.UserRepository;
-import com.trusthold.user.service.UserService;
+import com.trusthold.user.service.UserHelper;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +33,7 @@ public class PasswordResetTokenService {
   private final PasswordResetTokenRepository passwordResetTokenRepository;
   private final PasswordEncoder passwordEncoder;
   private final UserRepository userRepository;
-  private final UserService userService;
+  private final UserHelper userHelper;
   private final ActiveRefreshTokenService activeRefreshTokenService;
   private final CookieService cookieService;
 
@@ -88,7 +88,7 @@ public class PasswordResetTokenService {
       throw new AppException(AuthException.EXPIRED_PASSWORD_RESET_TOKEN);
     }
 
-    User user = userService.getUserById(passwordResetToken.getUserId());
+    User user = userHelper.getById(passwordResetToken.getUserId());
     String newPasswordHash = passwordEncoder.encode(resetPasswordDto.newPassword());
 
     user.setPassword(newPasswordHash);

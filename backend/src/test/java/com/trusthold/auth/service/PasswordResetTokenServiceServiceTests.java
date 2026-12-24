@@ -5,13 +5,13 @@ import com.trusthold.auth.dtos.ResetPasswordDto;
 import com.trusthold.auth.model.PasswordResetToken;
 import com.trusthold.auth.repository.PasswordResetTokenRepository;
 import com.trusthold.mail.events.PasswordResetEvent;
+import com.trusthold.shared.exception.AppException;
 import com.trusthold.shared.exception.AuthException;
 import com.trusthold.shared.exception.UserException;
-import com.trusthold.shared.exception.AppException;
 import com.trusthold.shared.service.TokenService;
 import com.trusthold.user.model.User;
 import com.trusthold.user.repository.UserRepository;
-import com.trusthold.user.service.UserService;
+import com.trusthold.user.service.UserHelper;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -47,7 +47,7 @@ public class PasswordResetTokenServiceServiceTests {
   private UserRepository userRepository;
 
   @Mock
-  private UserService userService;
+  private UserHelper userHelper;
 
   @Mock
   private ActiveRefreshTokenService activeRefreshTokenService;
@@ -246,7 +246,7 @@ public class PasswordResetTokenServiceServiceTests {
       assertThat(ex.getCode()).isEqualTo(AuthException.EXPIRED_PASSWORD_RESET_TOKEN);
       verify(passwordResetTokenRepository).findByTokenHash(hash);
       verify(passwordResetTokenRepository).consume(eq(hash), any(Instant.class));
-      verify(userService, never()).getUserById(any(UUID.class));
+      verify(userHelper, never()).getById(any(UUID.class));
     }
 
     @Test
@@ -255,7 +255,7 @@ public class PasswordResetTokenServiceServiceTests {
       String hash = TokenService.sha256Hex(resetPasswordDto.rawToken());
       when(passwordResetTokenRepository.findByTokenHash(hash)).thenReturn(Optional.of(passwordResetToken));
       when(passwordResetTokenRepository.consume(eq(hash), any(Instant.class))).thenReturn(1);
-      when(userService.getUserById(passwordResetToken.getUserId()))
+      when(userHelper.getById(passwordResetToken.getUserId()))
           .thenThrow(new AppException(UserException.USER_NOT_FOUND));
 
       // Act & Assert
@@ -263,7 +263,7 @@ public class PasswordResetTokenServiceServiceTests {
       assertThat(ex.getCode()).isEqualTo(UserException.USER_NOT_FOUND);
       verify(passwordResetTokenRepository).findByTokenHash(hash);
       verify(passwordResetTokenRepository).consume(eq(hash), any(Instant.class));
-      verify(userService).getUserById(passwordResetToken.getUserId());
+      verify(userHelper).getById(passwordResetToken.getUserId());
     }
 
     @Test
@@ -274,7 +274,7 @@ public class PasswordResetTokenServiceServiceTests {
 
       when(passwordResetTokenRepository.findByTokenHash(hash)).thenReturn(Optional.of(passwordResetToken));
       when(passwordResetTokenRepository.consume(eq(hash), any(Instant.class))).thenReturn(1);
-      when(userService.getUserById(passwordResetToken.getUserId())).thenReturn(user);
+      when(userHelper.getById(passwordResetToken.getUserId())).thenReturn(user);
       when(passwordEncoder.encode(resetPasswordDto.newPassword())).thenReturn(newEncodedPassword);
       when(userRepository.save(any(User.class))).thenReturn(user);
 
@@ -284,7 +284,7 @@ public class PasswordResetTokenServiceServiceTests {
       // Assert
       verify(passwordResetTokenRepository).findByTokenHash(hash);
       verify(passwordResetTokenRepository).consume(eq(hash), any(Instant.class));
-      verify(userService).getUserById(passwordResetToken.getUserId());
+      verify(userHelper).getById(passwordResetToken.getUserId());
       verify(passwordEncoder).encode(resetPasswordDto.newPassword());
       verify(userRepository).save(user);
       verify(passwordResetTokenRepository).deleteByUserId(user.getId());
@@ -301,7 +301,7 @@ public class PasswordResetTokenServiceServiceTests {
 
       when(passwordResetTokenRepository.findByTokenHash(hash)).thenReturn(Optional.of(passwordResetToken));
       when(passwordResetTokenRepository.consume(eq(hash), any(Instant.class))).thenReturn(1);
-      when(userService.getUserById(passwordResetToken.getUserId())).thenReturn(user);
+      when(userHelper.getById(passwordResetToken.getUserId())).thenReturn(user);
       when(passwordEncoder.encode(resetPasswordDto.newPassword())).thenReturn(newEncodedPassword);
       when(userRepository.save(any(User.class))).thenReturn(user);
 
@@ -328,7 +328,7 @@ public class PasswordResetTokenServiceServiceTests {
       assertThat(ex.getCode()).isEqualTo(AuthException.EXPIRED_PASSWORD_RESET_TOKEN);
       verify(passwordResetTokenRepository).findByTokenHash(hash);
       verify(passwordResetTokenRepository).consume(eq(hash), any(Instant.class));
-      verify(userService, never()).getUserById(any(UUID.class));
+      verify(userHelper, never()).getById(any(UUID.class));
       verify(userRepository, never()).save(any(User.class));
     }
 
@@ -340,7 +340,7 @@ public class PasswordResetTokenServiceServiceTests {
 
       when(passwordResetTokenRepository.findByTokenHash(hash)).thenReturn(Optional.of(passwordResetToken));
       when(passwordResetTokenRepository.consume(eq(hash), any(Instant.class))).thenReturn(1);
-      when(userService.getUserById(passwordResetToken.getUserId())).thenReturn(user);
+      when(userHelper.getById(passwordResetToken.getUserId())).thenReturn(user);
       when(passwordEncoder.encode(resetPasswordDto.newPassword())).thenReturn(newEncodedPassword);
       when(userRepository.save(any(User.class))).thenReturn(user);
 
@@ -359,7 +359,7 @@ public class PasswordResetTokenServiceServiceTests {
 
       when(passwordResetTokenRepository.findByTokenHash(hash)).thenReturn(Optional.of(passwordResetToken));
       when(passwordResetTokenRepository.consume(eq(hash), any(Instant.class))).thenReturn(1);
-      when(userService.getUserById(passwordResetToken.getUserId())).thenReturn(user);
+      when(userHelper.getById(passwordResetToken.getUserId())).thenReturn(user);
       when(passwordEncoder.encode(resetPasswordDto.newPassword())).thenReturn(newEncodedPassword);
       when(userRepository.save(any(User.class))).thenThrow(new DataAccessException("DB error") {});
 

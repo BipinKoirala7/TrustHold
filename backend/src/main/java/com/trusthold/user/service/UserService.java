@@ -4,13 +4,10 @@ import com.trusthold.auth.model.AuthUser;
 import com.trusthold.shared.Guard;
 import com.trusthold.shared.exception.AppException;
 import com.trusthold.shared.exception.AuthException;
-import com.trusthold.shared.exception.UserException;
 import com.trusthold.user.dtos.PublicUserDto;
 import com.trusthold.user.dtos.UpdateUserDto;
-import com.trusthold.user.model.Role;
 import com.trusthold.user.model.User;
 import com.trusthold.user.repository.UserRepository;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,8 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.Instant;
-import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -41,6 +36,7 @@ import java.util.UUID;
 public class UserService {
 
   private final UserRepository userRepository;
+  private final UserHelper userHelper;
   private final UserMapper userMapper;
 
   /**
@@ -55,7 +51,7 @@ public class UserService {
     Guard.requireNotNull(authUser, new AppException(AuthException.INVALID_TOKEN));
     log.info("Getting authenticated user for user: {}", authUser.id());
 
-    User user = getUserById(authUser.id());
+    User user = userHelper.getById(authUser.id());
     return userMapper.userToPublicUserDto(user);
   }
 
@@ -72,7 +68,7 @@ public class UserService {
     Guard.requireNotNull(authUser, new AppException(AuthException.INVALID_TOKEN));
     log.debug("Updating user for user: userId={}", authUser.id());
 
-    User user = getUserById(authUser.id());
+    User user = userHelper.getById(authUser.id());
 
     userMapper.updateUserFromDto(updateUserDto, user);
     userRepository.save(user);
@@ -90,41 +86,5 @@ public class UserService {
   public void updateUserLastLoginTime(@NotNull UUID userId) {
     log.debug("Updating last login time: userId={}", userId);
     userRepository.updateUserLastLoginTime(userId, Instant.now());
-  }
-
-  // ---- Look up helpers ----
-  /** @return the user, or empty if no user has this email */
-  public Optional<User> getByEmail(@NotNull String email) {
-    return userRepository.findByEmail(email);
-  }
-
-  /** @throws AppException if no user has this id */
-  public User getUserById(@NotNull UUID userId) {
-    return userRepository.findById(userId).orElseThrow(() -> new AppException(UserException.USER_NOT_FOUND));
-  }
-
-  public Optional<User> getUserByIdOrNull(UUID userId) {
-    return userRepository.findById(userId);
-  }
-
-  public List<User> getAllUsersById(List<UUID> userIds) {
-    return userRepository.findAllById(userIds);
-  }
-
-  /** @throws AppException if no user has this email */
-  public User getUserByEmail(@NotNull String email) {
-    return userRepository.findByEmail(email).orElseThrow(() -> new AppException(AuthException.INVALID_CREDENTIALS));
-  }
-
-  public Optional<User> getUserByEmailOrNull(@NotNull String email) {
-    return userRepository.findByEmail(email);
-  }
-
-  public boolean isUserTenant(@NotBlank String email) {
-    return getUserByEmail(email).getRole().equals(Role.TENANT);
-  }
-
-  public boolean existsByUsername(@NotNull String username) {
-    return userRepository.existsByUsername(username);
   }
 }

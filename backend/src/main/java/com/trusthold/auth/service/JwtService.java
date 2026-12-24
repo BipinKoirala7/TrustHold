@@ -18,7 +18,6 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Date;
-import java.util.UUID;
 
 import static com.trusthold.config.JwtConfig.*;
 
@@ -159,13 +158,13 @@ public class JwtService {
    * @throws JwtException if the token is malformed, invalid, or doesn't match the expected issuer and audience
    * @throws io.jsonwebtoken.ExpiredJwtException if the token is expired
    */
-  public User validateRefreshToken(@NotBlank String token) {
+  public String validateRefreshToken(@NotBlank String token) {
     log.debug("Validating refresh token");
     Claims claims = extractClaims(token);
     if (!REFRESH_TYPE.equals(claims.get(TOKEN_TYPE, String.class))) {
       log.warn("Refresh Token type mismatch: expected={}, userId={}", REFRESH_TYPE, claims.getSubject());
       throw new JwtException("Not a refresh token");
     }
-    return userService.getUserById(UUID.fromString(claims.getSubject()));
+    return claims.getSubject();
   }
 }

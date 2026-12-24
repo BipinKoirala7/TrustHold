@@ -4,14 +4,15 @@ import com.trusthold.auth.dtos.LoginUserDto;
 import com.trusthold.auth.dtos.RegisterOAuthUserDto;
 import com.trusthold.auth.dtos.RegisterUserDto;
 import com.trusthold.auth.model.AuthUser;
-import com.trusthold.mail.events.UserRegisteredEvent;
-import com.trusthold.shared.exception.AuthException;
-import com.trusthold.shared.exception.AppException;
 import com.trusthold.auth.model.RegistrationRole;
+import com.trusthold.mail.events.UserRegisteredEvent;
+import com.trusthold.shared.exception.AppException;
+import com.trusthold.shared.exception.AuthException;
 import com.trusthold.user.model.AuthProvider;
 import com.trusthold.user.model.Role;
 import com.trusthold.user.model.User;
 import com.trusthold.user.repository.UserRepository;
+import com.trusthold.user.service.UserHelper;
 import com.trusthold.user.service.UserMapper;
 import com.trusthold.user.service.UserService;
 import io.jsonwebtoken.ExpiredJwtException;
@@ -43,6 +44,9 @@ public class AuthServiceTests {
 
   @Mock
   private UserMapper userMapper;
+
+  @Mock
+  private UserHelper userHelper;
 
   @Mock
   private UserService userService;
@@ -268,12 +272,12 @@ public class AuthServiceTests {
     void shouldThrowInvalidCredentials_whenUserAuthProviderIsGoogle() {
       // Arrange
       localUser.setAuthProvider(AuthProvider.GOOGLE);
-      when(userService.getUserByEmail(loginUserDto.email())).thenReturn(localUser);
+      when(userHelper.getByEmail(loginUserDto.email())).thenReturn(localUser);
 
       // Act & Assert
       AppException ex = assertThrows(AppException.class, () -> underTest.loginUser(loginUserDto, mockResponse));
       assertThat(ex.getCode()).isEqualTo(AuthException.INVALID_CREDENTIALS);
-      verify(userService).getUserByEmail(loginUserDto.email());
+      verify(userHelper).getByEmail(loginUserDto.email());
       verify(jwtService, never()).generateRefreshToken(any(User.class));
       verify(jwtService, never()).generateAccessToken(any(User.class));
     }
@@ -281,7 +285,7 @@ public class AuthServiceTests {
     @Test
     void shouldThrowInvalidCredentials_whenPasswordDoesNotMatch() {
       // Arrange
-      when(userService.getUserByEmail(loginUserDto.email())).thenReturn(localUser);
+      when(userHelper.getByEmail(loginUserDto.email())).thenReturn(localUser);
       when(passwordEncoder.matches(loginUserDto.password(), localUser.getPassword())).thenReturn(false);
 
       // Act & Assert
@@ -300,7 +304,7 @@ public class AuthServiceTests {
       Cookie refreshCookie = new Cookie("refreshToken", refreshToken);
       Cookie accessCookie = new Cookie("accessToken", accessToken);
 
-      when(userService.getUserByEmail(loginUserDto.email())).thenReturn(localUser);
+      when(userHelper.getByEmail(loginUserDto.email())).thenReturn(localUser);
       when(passwordEncoder.matches(loginUserDto.password(), localUser.getPassword())).thenReturn(true);
       when(jwtService.generateRefreshToken(localUser)).thenReturn(refreshToken);
       when(jwtService.generateAccessToken(localUser)).thenReturn(accessToken);
@@ -332,7 +336,7 @@ public class AuthServiceTests {
       Cookie accessTokenCookie1 = new Cookie("accessToken", accessToken1);
       Cookie accessTokenCookie2 = new Cookie("accessToken", accessToken2);
 
-      when(userService.getUserByEmail(loginUserDto.email())).thenReturn(localUser);
+      when(userHelper.getByEmail(loginUserDto.email())).thenReturn(localUser);
       when(passwordEncoder.matches(loginUserDto.password(), localUser.getPassword())).thenReturn(true);
 
       when(jwtService.generateRefreshToken(localUser))
@@ -431,7 +435,8 @@ public class AuthServiceTests {
 
       when(cookieService.getRefreshTokenCookie(mockRequest)).thenReturn(oldRefreshToken);
       when(activeRefreshTokenService.isRefreshTokenActive(oldRefreshToken)).thenReturn(true);
-      when(jwtService.validateRefreshToken(oldRefreshToken)).thenReturn(user);
+      when(jwtService.validateRefreshToken(oldRefreshToken)).thenReturn(any(String.class));
+      when(userHelper.getById(any(UUID.class))).thenReturn(user);
       when(jwtService.generateRefreshToken(user)).thenReturn(newRefreshToken);
       when(jwtService.generateAccessToken(user)).thenReturn(newAccessToken);
       when(cookieService.createRefreshTokenCookie(newRefreshToken)).thenReturn(refreshCookie);
