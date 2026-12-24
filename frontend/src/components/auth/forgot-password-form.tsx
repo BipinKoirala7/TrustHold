@@ -11,10 +11,12 @@ import { useMutation } from "@tanstack/react-query";
 import { Spinner } from "@/components/ui/spinner";
 import { ROUTES } from "@/lib/routes";
 import { ApiError, handleError } from "@/lib/api/api-error";
+import { useRouter } from "next/navigation";
 
 const inputClass = "h-12 bg-card px-4 text-base md:text-base border-border";
 
 export function ForgotPasswordForm() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const { mutate, isPending } = useMutation<void, ApiError, string>({
     mutationFn: forgotPassword,
@@ -23,6 +25,7 @@ export function ForgotPasswordForm() {
         description: "Please check your email for the reset link.",
       });
       email && setEmail("");
+      router.push(ROUTES.login);
     },
     onError: (error) =>
       handleError(error, "Failed to send reset link. Please try again."),

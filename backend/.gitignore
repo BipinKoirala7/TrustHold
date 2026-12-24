@@ -7,6 +7,9 @@ target/
 .env
 *.env
 
+docs/
+docs/*
+
 ### STS ###
 .apt_generated
 .classpath

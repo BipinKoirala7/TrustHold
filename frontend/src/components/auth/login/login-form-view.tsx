@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { returnToSchema } from "@/lib/schema/returnTo";
 import { GoogleButton } from "@/components/auth/google-button";
 import { LoginForm } from "@/components/auth/login/login-form";
 import { OrDivider } from "@/components/auth/or-divider";
@@ -8,7 +9,7 @@ import { ErrorToast } from "@/components/auth/ErrorToast";
 
 const loginParams = z.object({
   error: z.string().optional().catch(undefined),
-  returnTo: z.string().optional().catch(undefined),
+  returnTo: returnToSchema,
 });
 
 export default async function LoginFormView({
