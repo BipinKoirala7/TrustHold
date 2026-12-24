@@ -10,8 +10,7 @@ import com.trusthold.shared.exception.AppException;
 import com.trusthold.shared.exception.AuthException;
 import com.trusthold.user.model.AuthProvider;
 import com.trusthold.user.model.User;
-import com.trusthold.user.repository.UserRepository;
-import com.trusthold.user.service.UserHelper;
+import com.trusthold.user.service.UserLookup;
 import com.trusthold.user.service.UserMapper;
 import com.trusthold.user.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -44,7 +43,7 @@ import java.util.UUID;
  * <p>Token creation and verification lives in {@link JwtService}. This class only uses it.</p>
  *
  * @see UserService
- * @see UserRepository
+ * @see UserLookup
  * @see UserMapper
  * @see PasswordEncoder
  * @see JwtService
@@ -59,8 +58,7 @@ public class AuthService {
 
   private final UserMapper userMapper;
   private final UserService userService;
-  private final UserHelper userHelper;
-  private final UserRepository userRepository;
+  private final UserLookup userLookup;
   private final PasswordEncoder passwordEncoder;
   private final JwtService jwtService;
   private final CookieService cookieService;
@@ -78,12 +76,12 @@ public class AuthService {
   public void registerLocalUser(RegisterUserDto registerUserDto) {
     log.debug("Registering local user: {}", registerUserDto.username());
 
-    if(userRepository.existsByUsername(registerUserDto.username())) {
+    if(userLookup.existsByUsername(registerUserDto.username())) {
       log.debug("Registration local user rejected: username already taken");
       throw new AppException(AuthException.USERNAME_ALREADY_EXISTS);
     }
 
-    if(userRepository.existsByEmail(registerUserDto.email().toLowerCase(Locale.ROOT))) {
+    if(userLookup.existsByEmail(registerUserDto.email().toLowerCase(Locale.ROOT))) {
       log.debug("Registration local user rejected: email already taken");
       throw new AppException(AuthException.EMAIL_ALREADY_EXISTS);
     }
@@ -91,7 +89,7 @@ public class AuthService {
     User user = userMapper.createUserDtoToUser(registerUserDto);
     user.setAuthProvider(AuthProvider.LOCAL);
     user.setPassword(passwordEncoder.encode(user.getPassword()));
-    User savedUser = userRepository.save(user);
+    User savedUser = userService.createUser(user);
 
     log.info("User registered: userId={}, provider={}", savedUser.getId(), savedUser.getAuthProvider());
     applicationEventPublisher.publishEvent(new UserRegisteredEvent(savedUser.getEmail(), savedUser.getRole().toString(), savedUser.getUsername()));
@@ -109,19 +107,19 @@ public class AuthService {
   public User registerOAuthUser(@NotNull @Valid RegisterOAuthUserDto registerOAuthUserDto){
     log.debug("Registering OAuth User: {}", registerOAuthUserDto.username());
 
-    if(userRepository.existsByUsername(registerOAuthUserDto.username())) {
+    if(userLookup.existsByUsername(registerOAuthUserDto.username())) {
       log.debug("OAuth registration rejected: username already taken");
       throw new AppException(AuthException.USERNAME_ALREADY_EXISTS);
     }
 
-    if(userRepository.existsByEmail(registerOAuthUserDto.email().toLowerCase(Locale.ROOT))) {
+    if(userLookup.existsByEmail(registerOAuthUserDto.email().toLowerCase(Locale.ROOT))) {
       log.debug("OAuth registration rejected: email already taken");
       throw new AppException(AuthException.EMAIL_ALREADY_EXISTS);
     }
 
     User user = userMapper.createOAuthUserDtoToUser(registerOAuthUserDto);
     user.setAuthProvider(AuthProvider.GOOGLE);
-    User savedUser = userRepository.save(user);
+    User savedUser = userService.createUser(user);
     log.info("OAuth User registered: userId={}, provider={}", savedUser.getId(), savedUser.getAuthProvider());
     applicationEventPublisher.publishEvent(new UserRegisteredEvent(savedUser.getEmail(), savedUser.getRole().toString(), savedUser.getUsername()));
 
@@ -145,7 +143,8 @@ public class AuthService {
   public void loginUser(LoginUserDto loginUserDto, HttpServletResponse response) {
     log.debug("Login attempt");
 
-    User user = userHelper.getByEmail(loginUserDto.email());
+    User user = userLookup.findByEmail(loginUserDto.email())
+        .orElseThrow(() -> new AppException(AuthException.INVALID_CREDENTIALS));
 
     if(user.getAuthProvider() != AuthProvider.LOCAL) {
       log.warn("Login failed: user is not local, userId={}", user.getId());
@@ -192,7 +191,7 @@ public class AuthService {
     }
 
     String userId = jwtService.validateRefreshToken(refreshToken);
-    User user = userHelper.getById(UUID.fromString(userId));
+    User user = userLookup.getById(UUID.fromString(userId));
     String newRefreshToken = jwtService.generateRefreshToken(user);
     String newAccessToken = jwtService.generateAccessToken(user);
 

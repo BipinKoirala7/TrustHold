@@ -3,7 +3,7 @@ package com.trusthold.auth.service;
 import com.trusthold.config.JwtConfig;
 import com.trusthold.user.model.Role;
 import com.trusthold.user.model.User;
-import com.trusthold.user.service.UserHelper;
+import com.trusthold.user.service.UserLookup;
 import com.trusthold.user.service.UserService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
@@ -40,7 +40,7 @@ public class JwtServiceTests {
   private static final long REFRESH_TOKEN_EXPIRATION = 86400;
 
   @Mock
-  private UserHelper userHelper;
+  private UserLookup userLookup;
 
   @Mock
   private UserService userService;

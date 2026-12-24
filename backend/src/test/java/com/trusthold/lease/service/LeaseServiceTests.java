@@ -18,7 +18,7 @@ import com.trusthold.shared.exception.LeaseException;
 import com.trusthold.shared.exception.PropertyException;
 import com.trusthold.user.model.Role;
 import com.trusthold.user.model.User;
-import com.trusthold.user.service.UserHelper;
+import com.trusthold.user.service.UserLookup;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -57,7 +57,7 @@ class LeaseServiceTests {
   private LeaseRepository leaseRepository;
 
   @Mock
-  private UserHelper userHelper;
+  private UserLookup userInternal;
 
   @Mock
   private LeaseMapper leaseMapper;
@@ -105,7 +105,7 @@ class LeaseServiceTests {
           .isInstanceOf(AppException.class)
           .hasFieldOrPropertyWithValue("code", AuthException.UNAUTHORIZED);
 
-      verifyNoInteractions(propertyService, userHelper, leaseMapper, leaseRepository, applicationEventPublisher);
+      verifyNoInteractions(propertyService, userInternal, leaseMapper, leaseRepository, applicationEventPublisher);
     }
 
     @Test
@@ -118,7 +118,7 @@ class LeaseServiceTests {
           .isInstanceOf(AppException.class)
           .hasFieldOrPropertyWithValue("code", PropertyException.PROPERTY_NOT_FOUND);
 
-      verifyNoInteractions(userHelper, leaseMapper, leaseRepository, applicationEventPublisher);
+      verifyNoInteractions(userInternal, leaseMapper, leaseRepository, applicationEventPublisher);
     }
 
     @Test
@@ -126,7 +126,7 @@ class LeaseServiceTests {
       when(createLeaseDto.propertyId()).thenReturn(propertyId);
       when(createLeaseDto.tenantEmail()).thenReturn(tenantEmail);
       when(propertyService.getProperty(landlordUser, propertyId)).thenReturn(property);
-      when(userHelper.isUserTenant(tenantEmail)).thenReturn(false);
+      when(userInternal.isUserTenant(tenantEmail)).thenReturn(false);
 
       assertThatThrownBy(() -> leaseService.createLease(landlordUser, createLeaseDto))
           .isInstanceOf(AppException.class)
@@ -140,7 +140,7 @@ class LeaseServiceTests {
       when(createLeaseDto.propertyId()).thenReturn(propertyId);
       when(createLeaseDto.tenantEmail()).thenReturn(tenantEmail);
       when(propertyService.getProperty(landlordUser, propertyId)).thenReturn(property);
-      when(userHelper.isUserTenant(tenantEmail)).thenReturn(true);
+      when(userInternal.isUserTenant(tenantEmail)).thenReturn(true);
       when(leaseMapper.toLeaseEntity(createLeaseDto)).thenReturn(lease);
       when(leaseRepository.save(lease)).thenThrow(new RuntimeException("Database connection failed"));
 
@@ -158,10 +158,10 @@ class LeaseServiceTests {
 
       leaseService.createLease(landlordUser, createLeaseDto);
 
-      InOrder inOrder = inOrder(propertyService, userHelper, leaseMapper, lease,
+      InOrder inOrder = inOrder(propertyService, userInternal, leaseMapper, lease,
           leaseRepository, applicationEventPublisher);
       inOrder.verify(propertyService).getProperty(landlordUser, propertyId);
-      inOrder.verify(userHelper).isUserTenant(tenantEmail);
+      inOrder.verify(userInternal).isUserTenant(tenantEmail);
       inOrder.verify(leaseMapper).toLeaseEntity(createLeaseDto);
       inOrder.verify(lease).setLandlordId(landlordId);
       inOrder.verify(leaseRepository).save(lease);
@@ -199,7 +199,7 @@ class LeaseServiceTests {
       when(createLeaseDto.propertyId()).thenReturn(propertyId);
       when(createLeaseDto.tenantEmail()).thenReturn(tenantEmail);
       when(propertyService.getProperty(landlordUser, propertyId)).thenReturn(property);
-      when(userHelper.isUserTenant(tenantEmail)).thenReturn(true);
+      when(userInternal.isUserTenant(tenantEmail)).thenReturn(true);
       when(leaseMapper.toLeaseEntity(createLeaseDto)).thenReturn(lease);
       when(lease.getId()).thenReturn(leaseId);
     }
@@ -217,7 +217,7 @@ class LeaseServiceTests {
           .isInstanceOf(AppException.class)
           .hasFieldOrPropertyWithValue("code", AuthException.UNAUTHORIZED);
 
-      verifyNoInteractions(leaseRepository, propertyService, propertyMapper, userHelper);
+      verifyNoInteractions(leaseRepository, propertyService, propertyMapper, userInternal);
     }
 
     @Test
@@ -226,7 +226,7 @@ class LeaseServiceTests {
 
       assertThat(leaseService.getUsersLeases(landlordUser)).isEmpty();
 
-      verifyNoInteractions(propertyService, propertyMapper, userHelper);
+      verifyNoInteractions(propertyService, propertyMapper, userInternal);
     }
 
     @Test
@@ -236,7 +236,7 @@ class LeaseServiceTests {
       when(leaseRepository.findAllByLandlordId(landlordId)).thenReturn(List.of(lease));
       when(propertyService.getPropertyById(propertyId)).thenReturn(property);
       when(propertyMapper.toPropertySummary(property)).thenReturn(propertySummary);
-      when(userHelper.findById(tenantId)).thenReturn(Optional.of(tenant));
+      when(userInternal.findById(tenantId)).thenReturn(Optional.of(tenant));
       when(tenant.getFirstName()).thenReturn("John");
       when(tenant.getLastName()).thenReturn("Doe");
 
@@ -260,7 +260,7 @@ class LeaseServiceTests {
       when(leaseRepository.findAllByTenantId(tenantId)).thenReturn(List.of(lease));
       when(propertyService.getPropertyById(propertyId)).thenReturn(property);
       when(propertyMapper.toPropertySummary(property)).thenReturn(propertySummary);
-      when(userHelper.findById(tenantId)).thenReturn(Optional.of(tenant));
+      when(userInternal.findById(tenantId)).thenReturn(Optional.of(tenant));
       when(tenant.getFirstName()).thenReturn("John");
       when(tenant.getLastName()).thenReturn("Doe");
 
@@ -276,7 +276,7 @@ class LeaseServiceTests {
       when(leaseRepository.findAllByLandlordId(landlordId)).thenReturn(List.of(lease));
       when(propertyService.getPropertyById(propertyId)).thenReturn(property);
       when(propertyMapper.toPropertySummary(property)).thenReturn(propertySummary);
-      when(userHelper.findById(tenantId)).thenReturn(Optional.empty());
+      when(userInternal.findById(tenantId)).thenReturn(Optional.empty());
 
       List<LeaseSummaryDto> result = leaseService.getUsersLeases(landlordUser);
 
@@ -303,8 +303,8 @@ class LeaseServiceTests {
       when(propertyMapper.toPropertySummary(property)).thenReturn(propertySummary);
       when(propertyMapper.toPropertySummary(secondProperty)).thenReturn(secondInfo);
 
-      when(userHelper.findById(tenantId)).thenReturn(Optional.of(tenant));
-      when(userHelper.findById(secondTenantId)).thenReturn(Optional.of(secondTenant));
+      when(userInternal.findById(tenantId)).thenReturn(Optional.of(tenant));
+      when(userInternal.findById(secondTenantId)).thenReturn(Optional.of(secondTenant));
       when(tenant.getFirstName()).thenReturn("John");
       when(tenant.getLastName()).thenReturn("Doe");
       when(secondTenant.getFirstName()).thenReturn("Jane");
@@ -331,7 +331,7 @@ class LeaseServiceTests {
           .isInstanceOf(AppException.class)
           .hasFieldOrPropertyWithValue("code", PropertyException.PROPERTY_NOT_FOUND);
 
-      verifyNoInteractions(propertyMapper, userHelper);
+      verifyNoInteractions(propertyMapper, userInternal);
     }
 
     private void stubLease(Lease target, UUID id, UUID propId, UUID tenId, Instant startDate) {

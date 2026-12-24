@@ -19,7 +19,7 @@ import com.trusthold.shared.exception.LeaseException;
 import com.trusthold.shared.exception.PropertyException;
 import com.trusthold.user.model.Role;
 import com.trusthold.user.model.User;
-import com.trusthold.user.service.UserHelper;
+import com.trusthold.user.service.UserLookup;
 import com.trusthold.user.service.UserMapper;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -43,7 +43,7 @@ public class LeaseService {
   private final ApplicationEventPublisher applicationEventPublisher;
   private final PropertyService propertyService;
   private final LeaseRepository leaseRepository;
-  private final UserHelper userHelper;
+  private final UserLookup userLookup;
   private final LeaseMapper leaseMapper;
   private final PropertyMapper propertyMapper;
   private final LeaseHelper leaseHelper;
@@ -74,7 +74,7 @@ public class LeaseService {
       throw new AppException(LeaseException.LEASE_ALREADY_EXISTS_FOR_PROPERTY);
     }
 
-    Optional<User> tenant = userHelper.findByEmail(createLeaseDto.tenantEmail());
+    Optional<User> tenant = userLookup.findByEmail(createLeaseDto.tenantEmail());
 
     if(tenant.isPresent() && !tenant.get().getRole().equals(Role.TENANT)){
       log.warn("User with given email is registered but is not a tenant");
@@ -85,7 +85,7 @@ public class LeaseService {
     lease.setLandlordId(authUser.id());
     Lease savedLease = leaseRepository.save(lease);
 
-    User landlord = userHelper.getById(authUser.id());
+    User landlord = userLookup.getById(authUser.id());
     String landlordFullName = landlord.getFirstName() + " " + landlord.getLastName();
     leaseInvitationService.inviteTenant(landlordFullName, property, savedLease, createLeaseDto.tenantEmail());
 
@@ -106,7 +106,7 @@ public class LeaseService {
         .map(lease -> {
           Property property = propertyService.getPropertyById(lease.getPropertyId());
           PropertySummaryDto propertySummary = propertyMapper.toPropertySummary(property);
-          User tenant = Objects.isNull(lease.getTenantId()) ? null : userHelper.getById(lease.getTenantId());
+          User tenant = Objects.isNull(lease.getTenantId()) ? null : userLookup.getById(lease.getTenantId());
           String tenantName = tenant == null ? null : tenant.getFirstName() + " " + tenant.getLastName();
 
           return new LeaseSummaryDto(lease, propertySummary, tenantName);
@@ -121,8 +121,8 @@ public class LeaseService {
 
     Lease lease = leaseHelper.getLeaseById(leaseId);
     Property property = propertyService.getPropertyById(lease.getPropertyId());
-    User landlord = userHelper.getById(lease.getLandlordId());
-    User tenant = Objects.isNull(lease.getTenantId()) ? null : userHelper.getById(lease.getTenantId());
+    User landlord = userLookup.getById(lease.getLandlordId());
+    User tenant = Objects.isNull(lease.getTenantId()) ? null : userLookup.getById(lease.getTenantId());
     PropertySummaryDto propertySummary = propertyMapper.toPropertySummary(property);
 
     return new LeaseDetailDto(

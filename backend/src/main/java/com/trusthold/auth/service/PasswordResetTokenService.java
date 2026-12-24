@@ -10,8 +10,8 @@ import com.trusthold.shared.exception.AuthException;
 import com.trusthold.shared.exception.UserException;
 import com.trusthold.shared.service.TokenService;
 import com.trusthold.user.model.User;
-import com.trusthold.user.repository.UserRepository;
-import com.trusthold.user.service.UserHelper;
+import com.trusthold.user.service.UserLookup;
+import com.trusthold.user.service.UserService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -32,8 +32,8 @@ import java.util.UUID;
 public class PasswordResetTokenService {
   private final PasswordResetTokenRepository passwordResetTokenRepository;
   private final PasswordEncoder passwordEncoder;
-  private final UserRepository userRepository;
-  private final UserHelper userHelper;
+  private final UserLookup userLookup;
+  private final UserService userService;
   private final ActiveRefreshTokenService activeRefreshTokenService;
   private final CookieService cookieService;
 
@@ -43,7 +43,7 @@ public class PasswordResetTokenService {
   @Transactional
   public void forgotPassword(@NotNull ForgotPasswordDto forgotPasswordDto){
     log.debug("Forgot Password request");
-    userRepository
+    userLookup
         .findByEmail(forgotPasswordDto.email())
         .ifPresentOrElse(user -> {
           log.info("Password reset requested for userId={}", user.getId());
@@ -88,11 +88,10 @@ public class PasswordResetTokenService {
       throw new AppException(AuthException.EXPIRED_PASSWORD_RESET_TOKEN);
     }
 
-    User user = userHelper.getById(passwordResetToken.getUserId());
+    User user = userLookup.getById(passwordResetToken.getUserId());
     String newPasswordHash = passwordEncoder.encode(resetPasswordDto.newPassword());
 
-    user.setPassword(newPasswordHash);
-    userRepository.save(user);
+    userService.updateUserPassword(user, newPasswordHash);
 
     // Remove any other stale password reset tokens
     deleteStaleUserTokens(passwordResetToken.getUserId());

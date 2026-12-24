@@ -7,7 +7,7 @@ import com.trusthold.auth.service.AuthService;
 import com.trusthold.auth.service.CookieService;
 import com.trusthold.auth.service.JwtService;
 import com.trusthold.user.model.User;
-import com.trusthold.user.service.UserHelper;
+import com.trusthold.user.service.UserLookup;
 import com.trusthold.user.service.UserService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -47,7 +47,7 @@ public class OAuthSuccessHandlerTests {
   private UserService userService;
 
   @Mock
-  private UserHelper userHelper;
+  private UserLookup userLookup;
 
   @Mock
   private AuthService authService;
@@ -126,7 +126,7 @@ public class OAuthSuccessHandlerTests {
 
       // Assert
       verify(response).sendRedirect(frontendUrl + "/login?error=oauth");
-      verify(userHelper, never()).getByEmail(anyString());
+      verify(userLookup, never()).findByEmail(anyString());
     }
 
     @Test
@@ -139,8 +139,8 @@ public class OAuthSuccessHandlerTests {
       handler.onAuthenticationSuccess(request, response, authentication);
 
       // Assert
-      verify(response).sendRedirect(frontendUrl + "/login?error=provider");
-      verify(userHelper, never()).getByEmail(anyString());
+      verify(response).sendRedirect(frontendUrl + "/login?error=oauth");
+      verify(userLookup, never()).findByEmail(anyString());
     }
 
     @Test
@@ -154,8 +154,8 @@ public class OAuthSuccessHandlerTests {
       handler.onAuthenticationSuccess(request, response, authentication);
 
       // Assert
-      verify(response).sendRedirect(frontendUrl + "/login?error=email");
-      verify(userHelper, never()).getByEmail(anyString());
+      verify(response).sendRedirect(frontendUrl + "/login?error=oauth");
+      verify(userLookup, never()).findByEmail(anyString());
     }
 
     @Test
@@ -172,8 +172,8 @@ public class OAuthSuccessHandlerTests {
       handler.onAuthenticationSuccess(request, response, authentication);
 
       // Assert
-      verify(response).sendRedirect(frontendUrl + "/login");
-      verify(userHelper, never()).getByEmail(anyString());
+      verify(response).sendRedirect(frontendUrl + "/login?error=oauth");
+      verify(userLookup, never()).findByEmail(anyString());
     }
 
     @Test
@@ -190,8 +190,8 @@ public class OAuthSuccessHandlerTests {
       handler.onAuthenticationSuccess(request, response, authentication);
 
       // Assert
-      verify(response).sendRedirect(frontendUrl + "/login");
-      verify(userHelper, never()).getByEmail(anyString());
+      verify(response).sendRedirect(frontendUrl + "/login?error=oauth");
+      verify(userLookup, never()).findByEmail(anyString());
     }
 
     @Test
@@ -208,8 +208,8 @@ public class OAuthSuccessHandlerTests {
       handler.onAuthenticationSuccess(request, response, authentication);
 
       // Assert
-      verify(response).sendRedirect(frontendUrl + "/login?error=firstname");
-      verify(userHelper, never()).getByEmail(anyString());
+      verify(response).sendRedirect(frontendUrl + "/login?error=oauth");
+      verify(userLookup, never()).findByEmail(anyString());
     }
 
     @Test
@@ -226,18 +226,18 @@ public class OAuthSuccessHandlerTests {
       handler.onAuthenticationSuccess(request, response, authentication);
 
       // Assert
-      verify(response).sendRedirect(frontendUrl + "/login?error=lastname");
-      verify(userHelper, never()).getByEmail(anyString());
+      verify(response).sendRedirect(frontendUrl + "/login?error=oauth");
+      verify(userLookup, never()).findByEmail(anyString());
     }
 
     @Nested
     class RegisterOAuthUserTests {
 
       @Test
-      void shouldRedirectToLogin_whenRoleIsNullInSession() throws IOException {
+      void shouldRedirectToRegister_whenRoleIsNullInSession() throws IOException {
         // Arrange
         setupOAuth2UserWithValidAttributes();
-        when(userHelper.findByEmail("john@example.com")).thenReturn(Optional.empty());
+        when(userLookup.findByEmail("john@example.com")).thenReturn(Optional.empty());
         when(request.getSession(false)).thenReturn(session);
         when(session.getAttribute("registrationRole")).thenReturn(null);
 
@@ -245,15 +245,15 @@ public class OAuthSuccessHandlerTests {
         handler.onAuthenticationSuccess(request, response, authentication);
 
         // Assert
-        verify(response).sendRedirect(frontendUrl + "/login?error=role");
+        verify(response).sendRedirect(frontendUrl + "/register?error=role");
         verify(authService, never()).registerOAuthUser(any(RegisterOAuthUserDto.class));
       }
 
       @Test
-      void shouldRedirectToLogin_whenRoleIsInvalidInSession() throws IOException {
+      void shouldRedirectToRegister_whenRoleIsInvalidInSession() throws IOException {
         // Arrange
         setupOAuth2UserWithValidAttributes();
-        when(userHelper.findByEmail("john@example.com")).thenReturn(Optional.empty());
+        when(userLookup.findByEmail("john@example.com")).thenReturn(Optional.empty());
         when(request.getSession(false)).thenReturn(session);
         when(session.getAttribute("registrationRole")).thenReturn("INVALID_ROLE");
 
@@ -261,22 +261,22 @@ public class OAuthSuccessHandlerTests {
         handler.onAuthenticationSuccess(request, response, authentication);
 
         // Assert
-        verify(response).sendRedirect(frontendUrl + "/login?error=role");
+        verify(response).sendRedirect(frontendUrl + "/register?error=role");
         verify(authService, never()).registerOAuthUser(any(RegisterOAuthUserDto.class));
       }
 
       @Test
-      void shouldRedirectToLogin_whenSessionIsNull() throws IOException {
+      void shouldRedirectToRegister_whenSessionIsNull() throws IOException {
         // Arrange
         setupOAuth2UserWithValidAttributes();
-        when(userHelper.findByEmail("john@example.com")).thenReturn(Optional.empty());
+        when(userLookup.findByEmail("john@example.com")).thenReturn(Optional.empty());
         when(request.getSession(false)).thenReturn(null);
 
         // Act
         handler.onAuthenticationSuccess(request, response, authentication);
 
         // Assert
-        verify(response).sendRedirect(frontendUrl + "/login?error=role");
+        verify(response).sendRedirect(frontendUrl + "/register?error=role");
         verify(authService, never()).registerOAuthUser(any(RegisterOAuthUserDto.class));
       }
 
@@ -284,10 +284,10 @@ public class OAuthSuccessHandlerTests {
       void shouldRegisterAndLogin_whenUserNotFoundWithTenantRole() throws IOException {
         // Arrange
         setupOAuth2UserWithValidAttributes();
-        when(userHelper.findByEmail("john@example.com")).thenReturn(Optional.empty());
+        when(userLookup.findByEmail("john@example.com")).thenReturn(Optional.empty());
         when(request.getSession(false)).thenReturn(session);
         when(session.getAttribute("registrationRole")).thenReturn("TENANT");
-        when(userHelper.existsByUsername(anyString())).thenReturn(false);
+        when(userLookup.existsByUsername(anyString())).thenReturn(false);
         when(authService.registerOAuthUser(any(RegisterOAuthUserDto.class))).thenReturn(testUser);
         setupLoginAndRedirectMocks();
 
@@ -319,10 +319,10 @@ public class OAuthSuccessHandlerTests {
       void shouldRegisterAndLogin_whenUserNotFoundWithLandlordRole() throws IOException {
         // Arrange
         setupOAuth2UserWithValidAttributes();
-        when(userHelper.findByEmail("john@example.com")).thenReturn(Optional.empty());
+        when(userLookup.findByEmail("john@example.com")).thenReturn(Optional.empty());
         when(request.getSession(false)).thenReturn(session);
         when(session.getAttribute("registrationRole")).thenReturn("LANDLORD");
-        when(userHelper.existsByUsername(anyString())).thenReturn(false);
+        when(userLookup.existsByUsername(anyString())).thenReturn(false);
         when(authService.registerOAuthUser(any(RegisterOAuthUserDto.class))).thenReturn(testUser);
         setupLoginAndRedirectMocks();
 
@@ -342,10 +342,10 @@ public class OAuthSuccessHandlerTests {
       void shouldHandleException_whenRegistrationFails() throws IOException {
         // Arrange
         setupOAuth2UserWithValidAttributes();
-        when(userHelper.findByEmail("john@example.com")).thenReturn(Optional.empty());
+        when(userLookup.findByEmail("john@example.com")).thenReturn(Optional.empty());
         when(request.getSession(false)).thenReturn(session);
         when(session.getAttribute("registrationRole")).thenReturn("TENANT");
-        when(userHelper.existsByUsername(anyString())).thenThrow(new RuntimeException("Database error"));
+        when(userLookup.existsByUsername(anyString())).thenThrow(new RuntimeException("Database error"));
 
         // Act
         handler.onAuthenticationSuccess(request, response, authentication);
@@ -358,10 +358,10 @@ public class OAuthSuccessHandlerTests {
       void shouldHandleException_whenAuthServiceThrows() throws IOException {
         // Arrange
         setupOAuth2UserWithValidAttributes();
-        when(userHelper.findByEmail("john@example.com")).thenReturn(Optional.empty());
+        when(userLookup.findByEmail("john@example.com")).thenReturn(Optional.empty());
         when(request.getSession(false)).thenReturn(session);
         when(session.getAttribute("registrationRole")).thenReturn("TENANT");
-        when(userHelper.existsByUsername(anyString())).thenReturn(false);
+        when(userLookup.existsByUsername(anyString())).thenReturn(false);
         when(authService.registerOAuthUser(any(RegisterOAuthUserDto.class)))
             .thenThrow(new RuntimeException("Registration failed"));
 
@@ -380,7 +380,7 @@ public class OAuthSuccessHandlerTests {
       void shouldRedirectToLogin_whenProviderIdNull() throws IOException {
         // Arrange
         setupOAuth2UserWithValidAttributes();
-        when(userHelper.findByEmail("john@example.com")).thenReturn(Optional.of(testUser));
+        when(userLookup.findByEmail("john@example.com")).thenReturn(Optional.of(testUser));
         testUser.setProviderId(null);
 
         // Act
@@ -396,14 +396,14 @@ public class OAuthSuccessHandlerTests {
       void shouldRedirectToLogin_whenProviderIdDoesNotMatch() throws IOException {
         // Arrange
         setupOAuth2UserWithValidAttributes();
-        when(userHelper.findByEmail("john@example.com")).thenReturn(Optional.of(testUser));
+        when(userLookup.findByEmail("john@example.com")).thenReturn(Optional.of(testUser));
         testUser.setProviderId("different-provider-id");
 
         // Act
         handler.onAuthenticationSuccess(request, response, authentication);
 
         // Assert
-        verify(response).sendRedirect(frontendUrl + "/login?error=provider");
+        verify(response).sendRedirect(frontendUrl + "/login?error=oauth");
         verify(jwtService, never()).generateRefreshToken(any());
         verify(jwtService, never()).generateAccessToken(any());
       }
@@ -412,7 +412,7 @@ public class OAuthSuccessHandlerTests {
       void shouldLoginAndRedirect_whenUserExistsWithMatchingProviderId() throws IOException {
         // Arrange
         setupOAuth2UserWithValidAttributes();
-        when(userHelper.findByEmail("john@example.com")).thenReturn(Optional.of(testUser));
+        when(userLookup.findByEmail("john@example.com")).thenReturn(Optional.of(testUser));
         testUser.setProviderId("google-123");
         setupLoginAndRedirectMocks();
 

@@ -20,14 +20,11 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * User lookups and profile updates.
+ * User writes and profile operations.
  *
  * <p>Authentication itself (login, tokens, registration) lives in {@link com.trusthold.auth.service.AuthService};
- * this class only reads and modifies existing user records.
+ * this class handles user record changes.
  *
- * <p>The {@code getXxx} lookups throw {@link AppException} when nothing is
- * found. The {@code Optional}-returning lookup is for callers that need to handle
- * "not found" themselves (for example, deciding between login and registration).
  */
 @Service
 @RequiredArgsConstructor
@@ -36,7 +33,7 @@ import java.util.UUID;
 public class UserService {
 
   private final UserRepository userRepository;
-  private final UserHelper userHelper;
+  private final UserLookup userLookup;
   private final UserMapper userMapper;
 
   /**
@@ -51,7 +48,7 @@ public class UserService {
     Guard.requireNotNull(authUser, new AppException(AuthException.INVALID_TOKEN));
     log.info("Getting authenticated user for user: {}", authUser.id());
 
-    User user = userHelper.getById(authUser.id());
+    User user = userLookup.getById(authUser.id());
     return userMapper.userToPublicUserDto(user);
   }
 
@@ -68,7 +65,7 @@ public class UserService {
     Guard.requireNotNull(authUser, new AppException(AuthException.INVALID_TOKEN));
     log.debug("Updating user for user: userId={}", authUser.id());
 
-    User user = userHelper.getById(authUser.id());
+    User user = userLookup.getById(authUser.id());
 
     userMapper.updateUserFromDto(updateUserDto, user);
     userRepository.save(user);
@@ -76,9 +73,19 @@ public class UserService {
     log.info("User profile updated: userId={}", user.getId());
   }
 
+  @Transactional
+  public User createUser(@NotNull User user) {
+    return userRepository.save(user);
+  }
+
+  @Transactional
+  public void updateUserPassword(@NotNull User user, @NotNull String passwordHash) {
+    user.setPassword(passwordHash);
+    userRepository.save(user);
+  }
+
   /**
-   * Records the current time as the user's last login.
-   * Uses a direct update query, so the full user entity is not loaded.
+   * Records the current time as the user's last login without loading the user entity.
    *
    * @param userId the id of the user to update
    */

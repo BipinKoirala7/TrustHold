@@ -7,7 +7,7 @@ import com.trusthold.auth.service.AuthService;
 import com.trusthold.auth.service.CookieService;
 import com.trusthold.auth.service.JwtService;
 import com.trusthold.user.model.User;
-import com.trusthold.user.service.UserHelper;
+import com.trusthold.user.service.UserLookup;
 import com.trusthold.user.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -47,7 +47,7 @@ import java.util.Optional;
 @Slf4j
 public class OAuthSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
 
-  private final UserHelper userHelper;
+  private final UserLookup userLookup;
   private final UserService userService;
   private final AuthService authService;
   private final JwtService jwtService;
@@ -113,7 +113,7 @@ public class OAuthSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
 
       log.debug("Processing Google OAuth login");
 
-      Optional<User> user = userHelper.findByEmail(email);
+      Optional<User> user = userLookup.findByEmail(email);
 
       if(user.isEmpty()) {
         log.debug("User not found");
@@ -140,7 +140,7 @@ public class OAuthSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
 
         String username = givenName.toLowerCase().trim() + "_" + familyName.toLowerCase().trim() + (int) (Math.random() * 9000 + 1000);
         // Create username until it is unique
-        while(userHelper.existsByUsername(username)) {
+        while(userLookup.existsByUsername(username)) {
           username = givenName.toLowerCase().trim() + "_" + familyName.toLowerCase().trim() + (int) (Math.random() * 9000 + 1000);
         }
 

@@ -1,7 +1,6 @@
 package com.trusthold.user.service;
 
 import com.trusthold.shared.exception.AppException;
-import com.trusthold.shared.exception.AuthException;
 import com.trusthold.shared.exception.UserException;
 import com.trusthold.user.model.Role;
 import com.trusthold.user.model.User;
@@ -10,6 +9,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,7 +17,8 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-public class UserHelper {
+@Validated
+public class UserLookup {
   private final UserRepository userRepository;
 
   public Optional<User> findById(UUID userId) {
@@ -35,7 +36,7 @@ public class UserHelper {
 
   /** @throws AppException if no user has this email */
   public User getByEmail(@NotNull String email) {
-    return userRepository.findByEmail(email).orElseThrow(() -> new AppException(AuthException.INVALID_CREDENTIALS));
+    return userRepository.findByEmail(email).orElseThrow(() -> new AppException(UserException.USER_NOT_FOUND));
   }
 
   public List<User> getAllUsersById(List<UUID> userIds) {
@@ -48,5 +49,9 @@ public class UserHelper {
 
   public boolean existsByUsername(@NotNull String username) {
     return userRepository.existsByUsername(username);
+  }
+
+  public boolean existsByEmail(@NotNull String email) {
+    return userRepository.existsByEmail(email);
   }
 }

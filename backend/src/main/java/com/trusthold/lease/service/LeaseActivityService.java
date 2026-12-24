@@ -11,7 +11,7 @@ import com.trusthold.shared.exception.AppException;
 import com.trusthold.shared.exception.AuthException;
 import com.trusthold.shared.exception.LeaseException;
 import com.trusthold.user.model.User;
-import com.trusthold.user.service.UserHelper;
+import com.trusthold.user.service.UserLookup;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -38,7 +38,7 @@ public class LeaseActivityService {
   private final LeaseActivityRepository leaseActivityRepository;
   private final LeaseActivityMapper leaseActivityMapper;
   private final LeaseService leaseService;
-  private final UserHelper userHelper;
+  private final UserLookup userLookup;
 
   /**
    * Creates a lease activity and saves it to the DB.
@@ -65,7 +65,7 @@ public class LeaseActivityService {
 
     return activities.stream()
         .map(a -> {
-          User actor = userHelper.getById(a.getActorId());
+          User actor = userLookup.getById(a.getActorId());
           return leaseActivityMapper.toActivityDto(a, subject(actor, authUser.id()), actor.getRole().name());
         })
         .toList();
@@ -79,7 +79,7 @@ public class LeaseActivityService {
     List<Lease> leases = leaseService.getLeasesByUserType(authUser);
 
     List<LeaseActivity> activities = leaseActivityRepository.findTop5ByLeaseIdInOrderByCreatedAtDesc(leases.stream().map(Lease::getId).collect(Collectors.toList()));
-    Map<UUID, User> actors = userHelper
+    Map<UUID, User> actors = userLookup
         .getAllUsersById(activities.stream().map(LeaseActivity::getActorId).distinct().toList())
         .stream()
         .collect(Collectors.toMap(User::getId, Function.identity()));

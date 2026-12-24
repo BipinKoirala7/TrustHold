@@ -13,7 +13,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -30,8 +29,9 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class UserServiceTests {
 
-  @InjectMocks
   private UserService userService;
+
+  private UserLookup userLookup;
 
   @Mock
   private UserRepository userRepository;
@@ -56,6 +56,8 @@ public class UserServiceTests {
     sampleUser.setRole(Role.TENANT);
 
     sampleAuthUser = new AuthUser(userId, "dummy-token", Role.TENANT);
+    userLookup = new UserLookup(userRepository);
+    userService = new UserService(userRepository, userLookup, userMapper);
   }
 
   @Nested
@@ -163,6 +165,32 @@ public class UserServiceTests {
 
       // Assert
       verify(userRepository).updateUserLastLoginTime(eq(userId), any(Instant.class));
+    }
+  }
+
+  @Nested
+  class GetUserByEmailTests {
+
+    @Test
+    void shouldThrowUserNotFound_whenEmailDoesNotExist() {
+      when(userRepository.findByEmail("missing@example.com")).thenReturn(Optional.empty());
+
+      assertThatThrownBy(() -> userLookup.getByEmail("missing@example.com"))
+          .isInstanceOf(AppException.class)
+          .extracting("code")
+          .isEqualTo(UserException.USER_NOT_FOUND);
+    }
+  }
+
+  @Nested
+  class UpdateUserPasswordTests {
+
+    @Test
+    void shouldUpdatePasswordAndSaveUser() {
+      userService.updateUserPassword(sampleUser, "encoded-password");
+
+      assertThat(sampleUser.getPassword()).isEqualTo("encoded-password");
+      verify(userRepository).save(sampleUser);
     }
   }
 }
