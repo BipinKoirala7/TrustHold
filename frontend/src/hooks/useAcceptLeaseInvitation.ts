@@ -1,4 +1,4 @@
-import { ApiError, handleError } from "@/lib/api/error";
+import { ApiError, handleError } from "@/lib/api/api-error";
 import { acceptLeaseInvitation } from "@/lib/api/lease";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";

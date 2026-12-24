@@ -3,7 +3,7 @@ type ErrorT = {
   description: string;
 };
 
-export const errors = {
+export const errorMessages = {
   oauth: {
     title: "Google sign-in failed",
     description:
@@ -30,4 +30,4 @@ export const errors = {
   },
 } as const satisfies Record<string, ErrorT>;
 
-export type errorKey = keyof typeof errors | (string & {});
+export type ErrorKey = keyof typeof errorMessages | (string & {});

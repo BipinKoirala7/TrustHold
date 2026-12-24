@@ -6,7 +6,7 @@ import { Clock, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetLeaseActivity } from "@/hooks/useGetLeaseActivity";
-import { handleError } from "@/lib/api/error";
+import { handleError } from "@/lib/api/api-error";
 
 const cardClass = "rounded-xl border bg-card p-6";
 

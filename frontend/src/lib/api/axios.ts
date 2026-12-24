@@ -1,5 +1,5 @@
 import axios, { InternalAxiosRequestConfig } from "axios";
-import { ApiError } from "./error";
+import { ApiError } from "./api-error";
 import { ApiErrorResponse } from "./api";
 
 const api = axios.create({

@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { getSession, homePathFor, login } from "@/lib/api/auth";
-import { ApiError, handleError } from "@/lib/api/error";
+import { ApiError, handleError } from "@/lib/api/api-error";
 import { LoginUserDto } from "@/lib/schema/authSchema";
 import { queryKeys } from "@/lib/query-cache-key";
 import { PublicUserDto } from "@/lib/schema/userSchema";

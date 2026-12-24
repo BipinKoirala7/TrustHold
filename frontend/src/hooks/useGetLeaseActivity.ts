@@ -1,4 +1,4 @@
-import { ApiError } from "@/lib/api/error";
+import { ApiError } from "@/lib/api/api-error";
 import { getLeaseActivity } from "@/lib/api/lease";
 import { queryKeys } from "@/lib/query-cache-key";
 import { LeaseActivityDto } from "@/lib/schema/leaseActivity";

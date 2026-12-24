@@ -1,7 +1,7 @@
 import type { LoginUserDto } from "@/lib/schema/authSchema";
 import type { RegisterUerDto } from "@/lib/schema/authSchema";
 import api from "./axios";
-import { ApiError } from "./error";
+import { ApiError } from "./api-error";
 import { PublicUserDto, Role } from "@/lib/schema/userSchema";
 import { ROUTES } from "@/lib/routes";
 import { cache } from "react";

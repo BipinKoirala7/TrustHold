@@ -1,4 +1,4 @@
-import { ApiError, handleError } from "@/lib/api/error";
+import { ApiError, handleError } from "@/lib/api/api-error";
 import { createLease } from "@/lib/api/lease";
 import { queryKeys } from "@/lib/query-cache-key";
 import { CreateLeaseDto } from "@/lib/schema/leaseSchema";

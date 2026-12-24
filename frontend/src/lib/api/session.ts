@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import serverApi from "./server-axios";
-import { ApiError } from "./error";
+import { ApiError } from "./api-error";
 import type { PublicUserDto } from "@/lib/schema/userSchema";
 import { redirect } from "next/navigation";
 import { ROUTES } from "@/lib/routes";

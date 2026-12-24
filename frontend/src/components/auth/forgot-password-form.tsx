@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
 import { Spinner } from "@/components/ui/spinner";
 import { ROUTES } from "@/lib/routes";
-import { ApiError, handleError } from "@/lib/api/error";
+import { ApiError, handleError } from "@/lib/api/api-error";
 
 const inputClass = "h-12 bg-card px-4 text-base md:text-base border-border";
 

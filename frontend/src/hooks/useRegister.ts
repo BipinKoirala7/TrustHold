@@ -3,7 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { registerUser } from "@/lib/api/auth";
 import { RegisterUerDto } from "@/lib/schema/authSchema";
-import { ApiError, handleError } from "@/lib/api/error";
+import { ApiError, handleError } from "@/lib/api/api-error";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { ROUTES } from "@/lib/routes";

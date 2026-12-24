@@ -1,6 +1,6 @@
 "use client";
 
-import { errors } from "@/lib/errors";
+import { errorMessages } from "@/lib/error-messages";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
@@ -8,9 +8,9 @@ import { z } from "zod";
 
 const errorKeySchema = z
   .enum([
-    ...(Object.keys(errors) as [
-      keyof typeof errors,
-      ...(keyof typeof errors)[],
+    ...(Object.keys(errorMessages) as [
+      keyof typeof errorMessages,
+      ...(keyof typeof errorMessages)[],
     ]),
     "default",
   ])
@@ -19,10 +19,10 @@ const errorKeySchema = z
 export type ErrorKey = z.infer<typeof errorKeySchema>;
 
 function showError(error: ErrorKey) {
-  const key = Object.hasOwn(errors, error)
-    ? (error as keyof typeof errors)
+  const key = Object.hasOwn(errorMessages, error)
+    ? (error as keyof typeof errorMessages)
     : "default";
-  const { title, description } = errors[key];
+  const { title, description } = errorMessages[key];
   toast.error(title, {
     id: `error-toast-${title}`,
     description,

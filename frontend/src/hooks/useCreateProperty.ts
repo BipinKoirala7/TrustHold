@@ -1,4 +1,4 @@
-import { ApiError, handleError } from "@/lib/api/error";
+import { ApiError, handleError } from "@/lib/api/api-error";
 import { createProperty } from "@/lib/api/property";
 import { queryKeys } from "@/lib/query-cache-key";
 import { CreatePropertyDto } from "@/lib/schema/propertySchema";

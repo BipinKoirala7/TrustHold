@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { useGetLeaseDetail } from "@/hooks/useGetLeaseDetail";
-import { handleError } from "@/lib/api/error";
+import { handleError } from "@/lib/api/api-error";
 import { LeaseHeader } from "./LeaseHeader";
 import { LeaseStepper } from "./LeaseStepper";
 import { LeaseTabs } from "./LeaseTabs";
