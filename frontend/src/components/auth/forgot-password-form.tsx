@@ -9,8 +9,8 @@ import { forgotPassword } from "@/lib/api/auth";
 import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
 import { Spinner } from "@/components/ui/spinner";
-import { ApiError } from "next/dist/server/api-utils";
 import { ROUTES } from "@/lib/routes";
+import { ApiError, handleError } from "@/lib/api/error";
 
 const inputClass = "h-12 bg-card px-4 text-base md:text-base border-border";
 
@@ -24,11 +24,8 @@ export function ForgotPasswordForm() {
       });
       email && setEmail("");
     },
-    onError: (error) => {
-      toast.error("Failed to send reset link. Please try again.", {
-        description: error instanceof Error ? error.message : "Unknown error",
-      });
-    },
+    onError: (error) =>
+      handleError(error, "Failed to send reset link. Please try again."),
   });
   return (
     <div className="flex flex-col gap-4">
