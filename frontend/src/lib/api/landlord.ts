@@ -1,5 +1,7 @@
+import "server-only";
+
 import { ApiResponse } from "./api";
-import api from "./axios";
+import serverApi from "@/lib/api/server-axios";
 
 export interface LandlordDashboardSummaryDto {
   activeLeases: number;
@@ -21,7 +23,7 @@ export interface LeaseActivity {
 
 const LANDLORD_DASHBOARD_SUMMARY_STATS_PATH = "landlord/stats";
 export async function getLandlordDashboardSummaryStats() {
-  const res = await api.get<ApiResponse<LandlordDashboardSummaryDto>>(
+  const res = await serverApi.get<ApiResponse<LandlordDashboardSummaryDto>>(
     LANDLORD_DASHBOARD_SUMMARY_STATS_PATH,
   );
   return res.data.data;

@@ -1,5 +1,3 @@
-"use client";
-
 import {
   getLandlordDashboardSummaryStats,
   LandlordDashboardSummaryDto,
@@ -21,40 +19,32 @@ const tones: Record<string, string> = {
   amber: "bg-amber-100 text-amber-600",
 };
 
-export function LandlordStatsGrid() {
-  const { data, isPending, isError, refetch, isFetching } =
-    useQuery<LandlordDashboardSummaryDto>({
-      queryKey: ["landlord-dashboard-summary-stats"],
-      queryFn: getLandlordDashboardSummaryStats,
-    });
+export async function LandlordStatsGrid() {
+  const data = await getLandlordDashboardSummaryStats();
 
-  if (isPending) {
-    return <LandlordStatsSkeleton />;
-  }
-
-  if (isError || data === undefined) {
-    return (
-      <div
-        role="alert"
-        className="flex items-center justify-between gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 px-4 py-3"
-      >
-        <div className="flex items-center gap-2 text-sm text-destructive">
-          <AlertCircle className="size-4 shrink-0" />
-          <span>
-            Couldn&apos;t load your dashboard stats. Please try again.
-          </span>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => refetch()}
-          disabled={isFetching}
-        >
-          {isFetching ? "Retrying..." : "Retry"}
-        </Button>
-      </div>
-    );
-  }
+  // if (isError || data === undefined) {
+  //   return (
+  //     <div
+  //       role="alert"
+  //       className="flex items-center justify-between gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 px-4 py-3"
+  //     >
+  //       <div className="flex items-center gap-2 text-sm text-destructive">
+  //         <AlertCircle className="size-4 shrink-0" />
+  //         <span>
+  //           Couldn&apos;t load your dashboard stats. Please try again.
+  //         </span>
+  //       </div>
+  //       <Button
+  //         variant="outline"
+  //         size="sm"
+  //         onClick={() => refetch()}
+  //         disabled={isFetching}
+  //       >
+  //         {isFetching ? "Retrying..." : "Retry"}
+  //       </Button>
+  //     </div>
+  //   );
+  // }
 
   return (
     <div className={`grid gap-2 sm:grid-cols-2 xl:grid-cols-4`}>
