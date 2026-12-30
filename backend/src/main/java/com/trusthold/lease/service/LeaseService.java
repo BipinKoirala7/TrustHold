@@ -1,12 +1,11 @@
 package com.trusthold.lease.service;
 
 import com.trusthold.auth.model.AuthUser;
-import com.trusthold.lease.dtos.CreateLeaseDto;
-import com.trusthold.lease.dtos.LeaseActivityEvent;
-import com.trusthold.lease.dtos.LeaseDetailDto;
-import com.trusthold.lease.dtos.LeaseSummaryDto;
+import com.trusthold.lease.dtos.*;
 import com.trusthold.lease.model.Activity;
+import com.trusthold.lease.model.DepositStatus;
 import com.trusthold.lease.model.Lease;
+import com.trusthold.lease.model.LeaseStatus;
 import com.trusthold.lease.repository.LeaseRepository;
 import com.trusthold.property.dtos.PropertySummaryDto;
 import com.trusthold.property.model.Property;
@@ -46,7 +45,7 @@ public class LeaseService {
   private final UserLookup userLookup;
   private final LeaseMapper leaseMapper;
   private final PropertyMapper propertyMapper;
-  private final LeaseHelper leaseHelper;
+  private final LeaseLookup leaseLookup;
   private final UserMapper userMapper;
 
   /**
@@ -59,26 +58,26 @@ public class LeaseService {
   @PreAuthorize("hasRole('LANDLORD')")
   @Transactional
   public void createLease(AuthUser authUser, CreateLeaseDto createLeaseDto) {
-    Guard.requireNotNull(authUser, new AppException(AuthException.UNAUTHORIZED));
+    Guard.requireNotNull(authUser, AuthException.unauthorized());
     log.info("Creating lease with data: {} for user: {}", createLeaseDto, authUser);
 
     Property property = propertyService.getPropertyById(createLeaseDto.propertyId());
 
     if(property.getIsArchived()){
       log.warn("Property with id {} is archived and cannot be used for lease", property.getId());
-      throw new AppException(PropertyException.PROPERTY_IS_ARCHIVED);
+      throw PropertyException.archived();
     }
 
-    if(leaseHelper.doesLeaseExistForProperty(createLeaseDto.propertyId())){
+    if(leaseLookup.doesLeaseExistForProperty(createLeaseDto.propertyId())){
       log.warn("Lease already exists for property with id {}", createLeaseDto.propertyId());
-      throw new AppException(LeaseException.LEASE_ALREADY_EXISTS_FOR_PROPERTY);
+      throw LeaseException.alreadyExistsForProperty();
     }
 
     Optional<User> tenant = userLookup.findByEmail(createLeaseDto.tenantEmail());
 
     if(tenant.isPresent() && !tenant.get().getRole().equals(Role.TENANT)){
       log.warn("User with given email is registered but is not a tenant");
-      throw new AppException(LeaseException.PROVIDED_TENANT_IS_NOT_A_TENANT);
+      throw LeaseException.providedUserIsNotTenant();
     }
 
     Lease lease = leaseMapper.toLeaseEntity(createLeaseDto);
@@ -96,8 +95,8 @@ public class LeaseService {
   }
 
   @PreAuthorize("isAuthenticated()")
-  public List<LeaseSummaryDto> getUsersLeases(AuthUser authUser){
-    Guard.requireNotNull(authUser, new AppException(AuthException.UNAUTHORIZED));
+  public List<LeaseSummaryDto> getLeases(AuthUser authUser){
+    Guard.requireNotNull(authUser, AuthException.unauthorized());
     log.info("Getting leases for user={}", authUser.id());
 
     List<Lease> leases = getLeasesByUserType(authUser);
@@ -115,11 +114,14 @@ public class LeaseService {
   }
 
 
-  public LeaseDetailDto getLease(AuthUser authUser, UUID leaseId) {
-    Guard.requireNotNull(authUser, new AppException(AuthException.UNAUTHORIZED));
+  @PreAuthorize("isAuthenticated()")
+  public LeaseDetailDto getLeaseById(AuthUser authUser, UUID leaseId) {
+    Guard.requireNotNull(authUser, AuthException.unauthorized());
     log.info("Getting lease details for user={} and lease={}", authUser.id(), leaseId);
 
-    Lease lease = leaseHelper.getLeaseById(leaseId);
+    // Todo: Check if the user is authorized to view this lease (either landlord or tenant)
+    // Todo: If the user is not the owner or member of the lease, throw an exception (e.g., AppException with appropriate error code)
+    Lease lease = leaseLookup.findLeaseById(leaseId).orElseThrow(LeaseException::notFound);
     Property property = propertyService.getPropertyById(lease.getPropertyId());
     User landlord = userLookup.getById(lease.getLandlordId());
     User tenant = Objects.isNull(lease.getTenantId()) ? null : userLookup.getById(lease.getTenantId());
@@ -130,7 +132,7 @@ public class LeaseService {
         propertySummary,
         userMapper.userToUserSummaryDto(landlord),
         tenant == null ? null : userMapper.userToUserSummaryDto(tenant),
-        leaseHelper.resolveNextAction(lease, authUser.id())
+        resolveNextAction(lease, authUser.id())
     );
   }
 
@@ -142,7 +144,28 @@ public class LeaseService {
     }
   }
 
-  public boolean exists(@NotNull UUID leaseId){
-    return leaseRepository.existsById(leaseId);
+  @PreAuthorize("hasRole('TENANT')")
+  public void addTenantToLease(@NotNull UUID leaseId, @NotNull UUID tenantId) {
+    log.info("Adding tenant={} to lease={}", tenantId, leaseId);
+    leaseRepository.updateTenantId(leaseId, tenantId);
+  }
+
+  public NextAction resolveNextAction(Lease lease, UUID viewerId) {
+    boolean isLandlord = viewerId.equals(lease.getLandlordId());
+    boolean isTenant = viewerId.equals(lease.getTenantId());
+
+    if (lease.getStatus() != LeaseStatus.PENDING_MOVE_IN || (!isLandlord && !isTenant)) {
+      return null;
+    }
+
+    if (lease.getTenantId() == null) {
+      return NextAction.WAIT_FOR_TENANT;
+    }
+
+    if (lease.getDepositStatus() == DepositStatus.UNPAID) {
+      return isTenant ? NextAction.PAY_DEPOSIT : NextAction.WAIT_FOR_DEPOSIT;
+    }
+
+    return null;
   }
 }

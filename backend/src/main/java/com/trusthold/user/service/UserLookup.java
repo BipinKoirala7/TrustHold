@@ -27,7 +27,7 @@ public class UserLookup {
 
   /** @throws AppException if no user has this id */
   public User getById(@NotNull UUID userId) {
-    return userRepository.findById(userId).orElseThrow(() -> new AppException(UserException.USER_NOT_FOUND));
+    return userRepository.findById(userId).orElseThrow(UserException::notFound);
   }
 
   public Optional<User> findByEmail(@NotNull String email) {
@@ -36,7 +36,7 @@ public class UserLookup {
 
   /** @throws AppException if no user has this email */
   public User getByEmail(@NotNull String email) {
-    return userRepository.findByEmail(email).orElseThrow(() -> new AppException(UserException.USER_NOT_FOUND));
+    return userRepository.findByEmail(email).orElseThrow(UserException::notFound);
   }
 
   public List<User> getAllUsersById(List<UUID> userIds) {

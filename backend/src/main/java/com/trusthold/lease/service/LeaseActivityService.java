@@ -37,6 +37,7 @@ public class LeaseActivityService {
 
   private final LeaseActivityRepository leaseActivityRepository;
   private final LeaseActivityMapper leaseActivityMapper;
+  private final LeaseLookup leaseLookup;
   private final LeaseService leaseService;
   private final UserLookup userLookup;
 
@@ -56,9 +57,9 @@ public class LeaseActivityService {
   public List<LeaseActivityDto> getLeaseActivity(AuthUser authUser, @NotNull UUID leaseId){
     log.debug("Getting lease activity for lease={}", leaseId);
 
-    if(!leaseService.exists(leaseId)){
+    if(!leaseLookup.exists(leaseId)){
       log.warn("Lease with id={} does not exist", leaseId);
-      throw new AppException(LeaseException.LEASE_NOT_FOUND);
+      throw LeaseException.notFound();
     }
 
     List<LeaseActivity> activities = leaseActivityRepository.findByLeaseIdOrderByCreatedAtDesc(leaseId);
@@ -73,7 +74,7 @@ public class LeaseActivityService {
 
   @PreAuthorize("isAuthenticated()")
   public List<LeaseActivity> getRecentActivity(AuthUser authUser){
-    Guard.requireNotNull(authUser, new AppException(AuthException.UNAUTHORIZED));
+    Guard.requireNotNull(authUser, AuthException.unauthorized());
     log.debug("Getting recent activity for user={}", authUser.id());
 
     List<Lease> leases = leaseService.getLeasesByUserType(authUser);

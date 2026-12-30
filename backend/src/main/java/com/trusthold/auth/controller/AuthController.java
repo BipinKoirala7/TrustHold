@@ -49,7 +49,7 @@ public class AuthController {
     Role role = Role.valueOf(body.role().toString());
 
     if (role != Role.TENANT && role != Role.LANDLORD) {
-      throw new AppException(AuthException.INVALID_ROLE_FOR_REGISTRATION);
+      throw AuthException.invalidRoleForRegistration();
     }
 
     request.getSession(true).setAttribute("registrationRole", role.toString());

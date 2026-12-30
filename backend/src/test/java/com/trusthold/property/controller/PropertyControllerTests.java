@@ -84,16 +84,15 @@ public class PropertyControllerTests extends ControllerTestSupport {
     @Test
     void shouldReturnUnauthorized_whenServiceThrowsUnauthorized() throws Exception {
       // Arrange
-      doThrow(new AppException(AuthException.UNAUTHORIZED))
+      doThrow(AuthException.unauthorized())
           .when(propertyService).createProperty(eq(sampleAuthUser), any(CreatePropertyDto.class));
 
       // Act & Assert
       mockMvc.perform(post(BASE_URL)
               .contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(createPropertyDto)))
-          .andExpect(status().is(AuthException.UNAUTHORIZED.getHttpStatus().value()))
-          .andExpect(jsonPath("$.error.code").value(AuthException.UNAUTHORIZED.getErrCode()))
-          .andExpect(jsonPath("$.error.message").value(AuthException.UNAUTHORIZED.getMessage()));
+          .andExpect(status().is(AuthException.unauthorized().getStatus().value()))
+          .andExpect(jsonPath("$.error.message").value(AuthException.unauthorized().getMessage()));
     }
 
   }
@@ -105,13 +104,12 @@ public class PropertyControllerTests extends ControllerTestSupport {
     void shouldReturnUnauthorized_whenServiceThrowsUnauthorized() throws Exception {
       // Arrange
       when(propertyService.getAllProperties(eq(sampleAuthUser)))
-          .thenThrow(new AppException(AuthException.UNAUTHORIZED));
+          .thenThrow(AuthException.unauthorized());
 
       // Act & Assert
       mockMvc.perform(get(BASE_URL))
-          .andExpect(status().is(AuthException.UNAUTHORIZED.getHttpStatus().value()))
-          .andExpect(jsonPath("$.error.code").value(AuthException.UNAUTHORIZED.getErrCode()))
-          .andExpect(jsonPath("$.error.message").value(AuthException.UNAUTHORIZED.getMessage()));
+          .andExpect(status().is(AuthException.unauthorized().getStatus().value()))
+          .andExpect(jsonPath("$.error.message").value(AuthException.unauthorized().getMessage()));
     }
 
   }
@@ -123,13 +121,12 @@ public class PropertyControllerTests extends ControllerTestSupport {
     void shouldReturnUnauthorized_whenServiceThrowsUnauthorized() throws Exception {
       // Arrange
       when(propertyService.getProperty(eq(sampleAuthUser), eq(propertyId)))
-          .thenThrow(new AppException(AuthException.UNAUTHORIZED));
+          .thenThrow(AuthException.unauthorized());
 
       // Act & Assert
       mockMvc.perform(get(BASE_URL + "/{id}", propertyId))
-          .andExpect(status().is(AuthException.UNAUTHORIZED.getHttpStatus().value()))
-          .andExpect(jsonPath("$.error.code").value(AuthException.UNAUTHORIZED.getErrCode()))
-          .andExpect(jsonPath("$.error.message").value(AuthException.UNAUTHORIZED.getMessage()));
+          .andExpect(status().is(AuthException.unauthorized().getStatus().value()))
+          .andExpect(jsonPath("$.error.message").value(AuthException.unauthorized().getMessage()));
     }
 
     @Test
@@ -148,14 +145,13 @@ public class PropertyControllerTests extends ControllerTestSupport {
     @Test
     void shouldReturnUnauthorized_whenServiceThrowsUnauthorized() throws Exception {
       // Arrange
-      doThrow(new AppException(AuthException.UNAUTHORIZED))
+      doThrow(AuthException.unauthorized())
           .when(propertyService).archiveProperty(eq(sampleAuthUser), eq(propertyId));
 
       // Act & Assert
       mockMvc.perform(delete(BASE_URL + "/{id}", propertyId))
-          .andExpect(status().is(AuthException.UNAUTHORIZED.getHttpStatus().value()))
-          .andExpect(jsonPath("$.error.code").value(AuthException.UNAUTHORIZED.getErrCode()))
-          .andExpect(jsonPath("$.error.message").value(AuthException.UNAUTHORIZED.getMessage()));
+          .andExpect(status().is(AuthException.unauthorized().getStatus().value()))
+          .andExpect(jsonPath("$.error.message").value(AuthException.unauthorized().getMessage()));
     }
 
     @Test

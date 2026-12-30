@@ -37,13 +37,13 @@ public class LeaseController {
   @GetMapping
   @ResponseStatus(HttpStatus.OK)
   public ApiResponse<List<LeaseSummaryDto>> getLeases(@AuthenticationPrincipal AuthUser authUser) {
-    return ApiResponse.success(leaseService.getUsersLeases(authUser));
+    return ApiResponse.success(leaseService.getLeases(authUser));
   }
 
   @GetMapping("{leaseId}")
   @ResponseStatus(HttpStatus.OK)
   public ApiResponse<LeaseDetailDto> getLeaseById(@AuthenticationPrincipal AuthUser authUser, @PathVariable UUID leaseId) {
-    return ApiResponse.success(leaseService.getLease(authUser, leaseId));
+    return ApiResponse.success(leaseService.getLeaseById(authUser, leaseId));
   }
 
   @GetMapping("{leaseId}/activity")

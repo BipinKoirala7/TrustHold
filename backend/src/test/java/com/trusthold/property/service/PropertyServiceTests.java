@@ -1,9 +1,11 @@
 package com.trusthold.property.service;
 
 import com.trusthold.auth.model.AuthUser;
+import com.trusthold.lease.service.LeaseLookup;
 import com.trusthold.property.dtos.CreatePropertyDto;
 import com.trusthold.property.dtos.PropertyDetailsDto;
 import com.trusthold.property.model.Property;
+import com.trusthold.property.model.PropertyType;
 import com.trusthold.property.repository.PropertyRepository;
 import com.trusthold.shared.exception.AuthException;
 import com.trusthold.shared.exception.PropertyException;
@@ -21,6 +23,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -37,6 +40,9 @@ class PropertyServiceTests {
 
   @Mock
   private PropertyMapper propertyMapper;
+
+  @Mock
+  private LeaseLookup leaseLookup;
 
   @Mock
   private CreatePropertyDto createPropertyDto;
@@ -63,7 +69,8 @@ class PropertyServiceTests {
     void shouldThrowUnauthorized_whenAuthUserIsNull() {
       assertThatThrownBy(() -> propertyService.createProperty(null, createPropertyDto))
           .isInstanceOf(AppException.class)
-          .hasFieldOrPropertyWithValue("code", AuthException.UNAUTHORIZED);
+          .hasFieldOrPropertyWithValue("status", AuthException.unauthorized().getStatus())
+          .hasMessage(AuthException.unauthorized().getMessage());
 
       verifyNoInteractions(propertyMapper, propertyRepository);
     }
@@ -101,19 +108,31 @@ class PropertyServiceTests {
     void shouldThrowUnauthorized_whenAuthUserIsNull() {
       assertThatThrownBy(() -> propertyService.getAllProperties(null))
           .isInstanceOf(AppException.class)
-          .hasFieldOrPropertyWithValue("code", AuthException.UNAUTHORIZED);
+          .hasFieldOrPropertyWithValue("status", AuthException.unauthorized().getStatus())
+          .hasMessage(AuthException.unauthorized().getMessage());
 
       verifyNoInteractions(propertyRepository);
     }
 
     @Test
     void shouldReturnPropertiesOwnedByLandlord() {
-      List<PropertyDetailsDto> properties = List.of(new PropertyDetailsDto(property, false));
+      Instant timestamp = Instant.parse("2024-01-01T00:00:00Z");
+      when(property.getId()).thenReturn(propertyId);
+      when(property.getLandlordId()).thenReturn(landlordId);
+      when(property.getName()).thenReturn("Sunrise Apartment");
+      when(property.getType()).thenReturn(PropertyType.values()[0]);
+      when(property.getAddressLine()).thenReturn("Lakeside Road");
+      when(property.getCity()).thenReturn("Pokhara");
+      when(property.getDescription()).thenReturn("Apartment near the lake");
+      when(property.getIsArchived()).thenReturn(false);
+      when(property.getCreatedAt()).thenReturn(timestamp);
+      when(property.getUpdatedAt()).thenReturn(timestamp);
+      when(leaseLookup.doesLeaseExistForProperty(propertyId)).thenReturn(false);
       when(propertyRepository.findByLandlordIdAndIsArchivedFalse(landlordId)).thenReturn(List.of(property));
 
       List<PropertyDetailsDto> result = propertyService.getAllProperties(landlordUser);
 
-      assertThat(result).isSameAs(properties);
+      assertThat(result).containsExactly(new PropertyDetailsDto(property, false));
     }
 
     @Test
@@ -131,7 +150,8 @@ class PropertyServiceTests {
     void shouldThrowUnauthorized_whenAuthUserIsNull() {
       assertThatThrownBy(() -> propertyService.getProperty(null, propertyId))
           .isInstanceOf(AppException.class)
-          .hasFieldOrPropertyWithValue("code", AuthException.UNAUTHORIZED);
+          .hasFieldOrPropertyWithValue("status", AuthException.unauthorized().getStatus())
+          .hasMessage(AuthException.unauthorized().getMessage());
 
       verifyNoInteractions(propertyRepository);
     }
@@ -153,7 +173,8 @@ class PropertyServiceTests {
 
       assertThatThrownBy(() -> propertyService.getProperty(landlordUser, propertyId))
           .isInstanceOf(AppException.class)
-          .hasFieldOrPropertyWithValue("code", PropertyException.PROPERTY_NOT_FOUND);
+          .hasFieldOrPropertyWithValue("status", PropertyException.notFound().getStatus())
+          .hasMessage(PropertyException.notFound().getMessage());
     }
   }
 
@@ -164,7 +185,8 @@ class PropertyServiceTests {
     void shouldThrowUnauthorized_whenAuthUserIsNull() {
       assertThatThrownBy(() -> propertyService.archiveProperty(null, propertyId))
           .isInstanceOf(AppException.class)
-          .hasFieldOrPropertyWithValue("code", AuthException.UNAUTHORIZED);
+          .hasFieldOrPropertyWithValue("status", AuthException.unauthorized().getStatus())
+          .hasMessage(AuthException.unauthorized().getMessage());
 
       verifyNoInteractions(propertyRepository);
     }
@@ -176,7 +198,8 @@ class PropertyServiceTests {
 
       assertThatThrownBy(() -> propertyService.archiveProperty(landlordUser, propertyId))
           .isInstanceOf(AppException.class)
-          .hasFieldOrPropertyWithValue("code", PropertyException.PROPERTY_NOT_FOUND);
+          .hasFieldOrPropertyWithValue("status", PropertyException.notFound().getStatus())
+          .hasMessage(PropertyException.notFound().getMessage());
 
       verify(propertyRepository, never()).save(any());
     }
@@ -189,7 +212,8 @@ class PropertyServiceTests {
 
       assertThatThrownBy(() -> propertyService.archiveProperty(landlordUser, propertyId))
           .isInstanceOf(AppException.class)
-          .hasFieldOrPropertyWithValue("code", PropertyException.PROPERTY_CANNOT_BE_ARCHIVED);
+          .hasFieldOrPropertyWithValue("status", PropertyException.cannotBeArchived().getStatus())
+          .hasMessage(PropertyException.cannotBeArchived().getMessage());
 
       verify(property, never()).setIsArchived(anyBoolean());
       verify(propertyRepository, never()).save(any());
@@ -240,7 +264,8 @@ class PropertyServiceTests {
 
       assertThatThrownBy(() -> propertyService.getPropertyById(propertyId))
           .isInstanceOf(AppException.class)
-          .hasFieldOrPropertyWithValue("code", PropertyException.PROPERTY_NOT_FOUND);
+          .hasFieldOrPropertyWithValue("status", PropertyException.notFound().getStatus())
+          .hasMessage(PropertyException.notFound().getMessage());
     }
   }
 

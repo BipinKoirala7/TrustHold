@@ -1,14 +1,15 @@
 package com.trusthold.shared.exception;
 
 import lombok.Getter;
+import org.springframework.http.HttpStatus;
 
 @Getter
 public class AppException extends RuntimeException {
 
-  private final ExceptionCode code;
+  private final HttpStatus status;
 
-  public AppException(ExceptionCode exceptionCode) {
-    super(exceptionCode.getMessage());
-    this.code = exceptionCode;
+  protected AppException(HttpStatus status, String message) {
+    super(message);
+    this.status = status;
   }
 }

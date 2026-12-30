@@ -23,6 +23,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -84,14 +85,15 @@ public class AuthControllerTests extends ControllerTestSupport {
     @Test
     void shouldReturnConflict_whenAppExceptionIsAConflict() throws Exception {
       // One representative case: proves AppException(conflict) -> 409 in the handler.
-      doThrow(new AppException(AuthException.USERNAME_ALREADY_EXISTS))
+      doThrow(AuthException.usernameAlreadyExists())
           .when(authService)
           .registerLocalUser(any(RegisterUserDto.class));
 
       mockMvc.perform(post(REGISTER_USER_ENDPOINT)
               .contentType("application/json")
               .content(objectMapper.writeValueAsString(registerUserDto)))
-          .andExpect(status().isConflict());
+          .andExpect(status().isConflict())
+          .andExpect(jsonPath("$.error.message").value(AuthException.usernameAlreadyExists().getMessage()));
     }
   }
 
@@ -153,14 +155,15 @@ public class AuthControllerTests extends ControllerTestSupport {
     @Test
     void shouldReturnUnauthorized_whenAppExceptionIsInvalidCredentials() throws Exception {
       // One representative case: proves AppException(INVALID_CREDENTIALS) -> 401 in the handler.
-      doThrow(new AppException(AuthException.INVALID_CREDENTIALS))
+      doThrow(AuthException.invalidCredentials())
           .when(authService)
           .loginUser(any(LoginUserDto.class), any());
 
       mockMvc.perform(post(LOGIN_ENDPOINT)
               .contentType("application/json")
               .content(objectMapper.writeValueAsString(loginUserDto)))
-          .andExpect(status().isUnauthorized());
+          .andExpect(status().isUnauthorized())
+          .andExpect(jsonPath("$.error.message").value(AuthException.invalidCredentials().getMessage()));
     }
   }
 
@@ -212,14 +215,15 @@ public class AuthControllerTests extends ControllerTestSupport {
     void shouldReturnNotFound_whenAppExceptionIsUserNotFound() throws Exception {
       // Pins current behavior (404 lets callers list accounts). Revisit and change
       // this test together with the handler/service if you switch to a uniform 200.
-      doThrow(new AppException(UserException.USER_NOT_FOUND))
+      doThrow(UserException.notFound())
           .when(passwordResetTokenService)
           .forgotPassword(any(ForgotPasswordDto.class));
 
       mockMvc.perform(post(FORGOT_PASSWORD_ENDPOINT)
               .contentType("application/json")
               .content(objectMapper.writeValueAsString(forgotPasswordDto)))
-          .andExpect(status().isNotFound());
+          .andExpect(status().isNotFound())
+          .andExpect(jsonPath("$.error.message").value(UserException.notFound().getMessage()));
     }
   }
 
@@ -255,14 +259,15 @@ public class AuthControllerTests extends ControllerTestSupport {
     @Test
     void shouldReturnBadRequest_whenAppExceptionIsInvalidResetToken() throws Exception {
       // Covers both "not found" and "expired": the controller can't tell them apart.
-      doThrow(new AppException(AuthException.INVALID_PASSWORD_RESET_TOKEN))
+      doThrow(AuthException.invalidPasswordResetToken())
           .when(passwordResetTokenService)
           .resetPassword(any(), any(ResetPasswordDto.class));
 
       mockMvc.perform(post(RESET_PASSWORD_ENDPOINT)
               .contentType("application/json")
               .content(objectMapper.writeValueAsString(resetPasswordDto)))
-          .andExpect(status().isBadRequest());
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.error.message").value(AuthException.invalidPasswordResetToken().getMessage()));
     }
   }
 
@@ -284,13 +289,14 @@ public class AuthControllerTests extends ControllerTestSupport {
     void shouldReturnUnauthorized_whenAppExceptionIsInvalidToken() throws Exception {
       // Proves AppException(INVALID_TOKEN) -> 401 in the handler. The real
       // "no/expired cookie" path is covered by the integration journey, not here.
-      doThrow(new AppException(AuthException.INVALID_TOKEN))
+      doThrow(AuthException.invalidToken())
           .when(authService)
           .logoutUser(any(), any());
 
       mockMvc.perform(post(LOGOUT_ENDPOINT)
               .contentType("application/json"))
-          .andExpect(status().isUnauthorized());
+          .andExpect(status().isUnauthorized())
+          .andExpect(jsonPath("$.error.message").value(AuthException.invalidToken().getMessage()));
     }
   }
 }

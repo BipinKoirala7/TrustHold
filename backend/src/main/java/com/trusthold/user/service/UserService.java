@@ -45,7 +45,7 @@ public class UserService {
    */
   @PreAuthorize("isAuthenticated()")
   public PublicUserDto getAuthenticatedUser(AuthUser authUser){
-    Guard.requireNotNull(authUser, new AppException(AuthException.INVALID_TOKEN));
+    Guard.requireNotNull(authUser, AuthException.invalidToken());
     log.info("Getting authenticated user for user: {}", authUser.id());
 
     User user = userLookup.getById(authUser.id());
@@ -62,7 +62,7 @@ public class UserService {
   @Transactional
   @PreAuthorize("isAuthenticated()")
   public void updateUser(AuthUser authUser, UpdateUserDto updateUserDto){
-    Guard.requireNotNull(authUser, new AppException(AuthException.INVALID_TOKEN));
+    Guard.requireNotNull(authUser, AuthException.invalidToken());
     log.debug("Updating user for user: userId={}", authUser.id());
 
     User user = userLookup.getById(authUser.id());

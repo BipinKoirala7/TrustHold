@@ -78,12 +78,12 @@ public class AuthService {
 
     if(userLookup.existsByUsername(registerUserDto.username())) {
       log.debug("Registration local user rejected: username already taken");
-      throw new AppException(AuthException.USERNAME_ALREADY_EXISTS);
+      throw AuthException.usernameAlreadyExists();
     }
 
     if(userLookup.existsByEmail(registerUserDto.email().toLowerCase(Locale.ROOT))) {
       log.debug("Registration local user rejected: email already taken");
-      throw new AppException(AuthException.EMAIL_ALREADY_EXISTS);
+      throw AuthException.emailAlreadyExists();
     }
 
     User user = userMapper.createUserDtoToUser(registerUserDto);
@@ -109,12 +109,12 @@ public class AuthService {
 
     if(userLookup.existsByUsername(registerOAuthUserDto.username())) {
       log.debug("OAuth registration rejected: username already taken");
-      throw new AppException(AuthException.USERNAME_ALREADY_EXISTS);
+      throw AuthException.usernameAlreadyExists();
     }
 
     if(userLookup.existsByEmail(registerOAuthUserDto.email().toLowerCase(Locale.ROOT))) {
       log.debug("OAuth registration rejected: email already taken");
-      throw new AppException(AuthException.EMAIL_ALREADY_EXISTS);
+      throw AuthException.emailAlreadyExists();
     }
 
     User user = userMapper.createOAuthUserDtoToUser(registerOAuthUserDto);
@@ -144,16 +144,16 @@ public class AuthService {
     log.debug("Login attempt");
 
     User user = userLookup.findByEmail(loginUserDto.email())
-        .orElseThrow(() -> new AppException(AuthException.INVALID_CREDENTIALS));
+        .orElseThrow(AuthException::invalidCredentials);
 
     if(user.getAuthProvider() != AuthProvider.LOCAL) {
       log.warn("Login failed: user is not local, userId={}", user.getId());
-      throw new AppException(AuthException.INVALID_CREDENTIALS);
+      throw AuthException.invalidCredentials();
     }
 
     if(!passwordEncoder.matches(loginUserDto.password(), user.getPassword())) {
       log.warn("Login failed: wrong password, userId={}", user.getId());
-      throw new AppException(AuthException.INVALID_CREDENTIALS);
+      throw AuthException.invalidCredentials();
     }
 
     String newRefreshToken = jwtService.generateRefreshToken(user);
@@ -183,11 +183,11 @@ public class AuthService {
 
     if (refreshToken == null || refreshToken.isBlank()) {
       log.debug("Refresh token rejected: no refresh token cookie");
-      throw new AppException(AuthException.INVALID_TOKEN);
+      throw AuthException.invalidToken();
     }
     if (!activeRefreshTokenService.isRefreshTokenActive(refreshToken)) {
       log.warn("Refresh token rejected: token is not the active one (possible reuse)");
-      throw new AppException(AuthException.INVALID_TOKEN);
+      throw AuthException.invalidToken();
     }
 
     String userId = jwtService.validateRefreshToken(refreshToken);
@@ -213,7 +213,7 @@ public class AuthService {
   @Transactional
   @PreAuthorize("isAuthenticated()")
   public void logoutUser(HttpServletResponse response, AuthUser authUser){
-    Guard.requireNotNull(authUser, new AppException(AuthException.INVALID_TOKEN));
+    Guard.requireNotNull(authUser, AuthException.invalidToken());
 
     cookieService.deleteRefreshTokenCookie(response);
     cookieService.deleteAccessTokenCookie(response);

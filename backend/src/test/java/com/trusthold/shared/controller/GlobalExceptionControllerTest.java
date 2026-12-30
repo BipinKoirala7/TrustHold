@@ -2,12 +2,12 @@ package com.trusthold.shared.controller;
 
 import com.trusthold.auth.model.AuthUser;
 import com.trusthold.shared.exception.AuthException;
-import com.trusthold.shared.exception.ExceptionCode;
 import com.trusthold.shared.exception.LeaseException;
 import com.trusthold.shared.exception.PropertyException;
 import com.trusthold.shared.exception.SettlementException;
 import com.trusthold.shared.exception.UserException;
 import com.trusthold.shared.exception.AppException;
+import com.trusthold.lease.service.LeaseActivityService;
 import com.trusthold.user.controller.UserController;
 import com.trusthold.user.dtos.UpdateUserDto;
 import com.trusthold.user.model.Role;
@@ -24,7 +24,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -42,6 +41,9 @@ public class GlobalExceptionControllerTest extends ControllerTestSupport {
 
   @MockitoBean
   private UserService userService;
+
+  @MockitoBean
+  private LeaseActivityService leaseActivityService;
 
   private UpdateUserDto sampleUpdateUserDto;
   private AuthUser sampleAuthUser;
@@ -69,7 +71,7 @@ public class GlobalExceptionControllerTest extends ControllerTestSupport {
             .contentType(MediaType.APPLICATION_JSON)
             .content("{ not-json"))
         .andExpect(status().isBadRequest())
-        .andExpect(jsonPath("$.error.code").value("MALFORMED_REQUEST"));
+        .andExpect(jsonPath("$.error.message").value("Please send a valid information"));
 
     verifyNoInteractions(userService);
   }
@@ -80,35 +82,66 @@ public class GlobalExceptionControllerTest extends ControllerTestSupport {
     mockMvc.perform(put(BASE_URL)
             .contentType(MediaType.TEXT_PLAIN))
         .andExpect(status().isUnsupportedMediaType())
-        .andExpect(jsonPath("$.error.code").value("UNSUPPORTED_MEDIA_TYPE"));
+        .andExpect(jsonPath("$.error.message").value("Content type not supported"));
 
     verifyNoInteractions(userService);
   }
 
   @ParameterizedTest
-  @MethodSource("allErrorCodes")
-  void shouldReturnErrorInfoResponse_whenServiceThrowsAppException(ExceptionCode exceptionCode) throws Exception {
+  @MethodSource("allAppExceptions")
+  void shouldReturnStatusAndMessage_whenServiceThrowsAppException(AppException appException) throws Exception {
     // Arrange
-    doThrow(new AppException(exceptionCode))
+    doThrow(appException)
         .when(userService).updateUser(eq(sampleAuthUser), eq(sampleUpdateUserDto));
 
     // Act & Assert
     mockMvc.perform(put(BASE_URL)
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(sampleUpdateUserDto)))
-        .andExpect(status().is(exceptionCode.getHttpStatus().value()))
-        .andExpect(jsonPath("$.error.code").value(exceptionCode.getErrCode()))
-        .andExpect(jsonPath("$.error.message").value(exceptionCode.getMessage()));
+        .andExpect(status().is(appException.getStatus().value()))
+        .andExpect(jsonPath("$.error.message").value(appException.getMessage()));
   }
 
-  static Stream<ExceptionCode> allErrorCodes() {
+  static Stream<AppException> allAppExceptions() {
     return Stream.of(
-        AuthException.values(),
-        UserException.values(),
-        LeaseException.values(),
-        PropertyException.values(),
-        SettlementException.values()
-    ).flatMap(Arrays::stream);
+        AuthException.unauthorized(),
+        AuthException.forbidden(),
+        AuthException.expiredPasswordResetToken(),
+        AuthException.invalidPasswordResetToken(),
+        AuthException.emailAlreadyExists(),
+        AuthException.usernameAlreadyExists(),
+        AuthException.invalidCredentials(),
+        AuthException.invalidRoleForRegistration(),
+        AuthException.invalidToken(),
+        UserException.notFound(),
+        UserException.deletionTokenInvalid(),
+        UserException.deletionTokenExpired(),
+        UserException.deletionBlockedByActiveLease(),
+        LeaseException.tenantCannotCreate(),
+        LeaseException.providedUserIsNotTenant(),
+        LeaseException.alreadyExistsForProperty(),
+        LeaseException.alreadyExistsForTenant(),
+        LeaseException.invitationFailed(),
+        LeaseException.invitationNotFound(),
+        LeaseException.invitationEmailMismatch(),
+        LeaseException.notFound(),
+        LeaseException.notMovedOut(),
+        LeaseException.notAgreed(),
+        LeaseException.alreadySettled(),
+        PropertyException.notFound(),
+        PropertyException.hasActiveLease(),
+        PropertyException.cannotBeArchived(),
+        PropertyException.tenantCannotCreate(),
+        PropertyException.archived(),
+        SettlementException.proposalNotPending(),
+        SettlementException.proposalNotAgreed(),
+        SettlementException.alreadyAgreedByParty(),
+        SettlementException.alreadyClosed(),
+        SettlementException.notParty(),
+        SettlementException.cannotAgreeOwn(),
+        SettlementException.amountsMismatch(),
+        SettlementException.depositNotHeld()
+    );
   }
 
   @Test
@@ -122,7 +155,6 @@ public class GlobalExceptionControllerTest extends ControllerTestSupport {
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(sampleUpdateUserDto)))
         .andExpect(status().isInternalServerError())
-        .andExpect(jsonPath("$.error.code").value("INTERNAL_SERVER_ERROR"))
         .andExpect(jsonPath("$.error.message").value(
             "An unexpected error occurred. Please try again later."));
   }

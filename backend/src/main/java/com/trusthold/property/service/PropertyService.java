@@ -1,7 +1,7 @@
 package com.trusthold.property.service;
 
 import com.trusthold.auth.model.AuthUser;
-import com.trusthold.lease.service.LeaseHelper;
+import com.trusthold.lease.service.LeaseLookup;
 import com.trusthold.property.dtos.CreatePropertyDto;
 import com.trusthold.property.dtos.PropertyDetailsDto;
 import com.trusthold.property.model.Property;
@@ -36,7 +36,7 @@ public class PropertyService {
 
   private final PropertyRepository propertyRepository;
   private final PropertyMapper propertyMapper;
-  private final LeaseHelper leaseHelper;
+  private final LeaseLookup leaseLookup;
 
   /**
    * Creates a new property for the authenticated user.
@@ -49,7 +49,7 @@ public class PropertyService {
   @PreAuthorize("hasRole('LANDLORD')")
   @Transactional
   public void createProperty(AuthUser authUser, CreatePropertyDto createPropertyDto) {
-    Guard.requireNotNull(authUser, new AppException(AuthException.UNAUTHORIZED));
+    Guard.requireNotNull(authUser, AuthException.unauthorized());
     log.debug("Creating property for user with id {}", authUser.id());
 
     Property property = propertyMapper.toPropertyEntity(createPropertyDto);
@@ -67,11 +67,11 @@ public class PropertyService {
    */
   @PreAuthorize("hasRole('LANDLORD')")
   public List<PropertyDetailsDto> getAllProperties(AuthUser authUser) {
-    Guard.requireNotNull(authUser, new AppException(AuthException.UNAUTHORIZED));
+    Guard.requireNotNull(authUser, AuthException.unauthorized());
     log.debug("Fetching properties for user with id {}", authUser.id());
 
     return propertyRepository.findByLandlordIdAndIsArchivedFalse(authUser.id()).stream()
-        .map(property -> new PropertyDetailsDto(property, leaseHelper.doesLeaseExistForProperty(property.getId())))
+        .map(property -> new PropertyDetailsDto(property, leaseLookup.doesLeaseExistForProperty(property.getId())))
         .collect(Collectors.toList());
   }
 
@@ -85,32 +85,32 @@ public class PropertyService {
    */
   @PreAuthorize("hasRole('LANDLORD')")
   public Property getProperty(AuthUser authUser, UUID id){
-    Guard.requireNotNull(authUser, new AppException(AuthException.UNAUTHORIZED));
+    Guard.requireNotNull(authUser, AuthException.unauthorized());
     log.debug("Fetching property with id {}", id);
 
     return propertyRepository
         .findByIdAndLandlordId(id, authUser.id())
-        .orElseThrow(() -> new AppException(PropertyException.PROPERTY_NOT_FOUND));
+        .orElseThrow(PropertyException::notFound);
   }
 
   @PreAuthorize("hasRole('LANDLORD')")
   @Transactional
   public void archiveProperty(AuthUser authUser, UUID id) {
-    Guard.requireNotNull(authUser, new AppException(AuthException.UNAUTHORIZED));
+    Guard.requireNotNull(authUser, AuthException.unauthorized());
     log.debug("Archiving property with id {}", id);
 
     Property property = propertyRepository
         .findByIdAndLandlordId(id, authUser.id())
-        .orElseThrow(() -> new AppException(PropertyException.PROPERTY_NOT_FOUND));
+        .orElseThrow(PropertyException::notFound);
 
-    if(leaseHelper.doesLeaseExistForProperty(id)) {
+    if(leaseLookup.doesLeaseExistForProperty(id)) {
       log.warn("Property with id {} has an active lease and cannot be archived", id);
-      throw new AppException(PropertyException.PROPERTY_HAS_ACTIVE_LEASE);
+      throw PropertyException.hasActiveLease();
     }
 
     if (property.getIsArchived()) {
       log.warn("Property with id {} is already archived", id);
-      throw new AppException(PropertyException.PROPERTY_CANNOT_BE_ARCHIVED);
+      throw PropertyException.cannotBeArchived();
     }
 
     property.setIsArchived(true);
@@ -134,7 +134,7 @@ public class PropertyService {
         .findById(id)
         .orElseThrow(() -> {
           log.warn("Property with id {} not found", id);
-          return new AppException(PropertyException.PROPERTY_NOT_FOUND);
+          return PropertyException.notFound();
         });
   }
 

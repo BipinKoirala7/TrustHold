@@ -95,11 +95,11 @@ public class LandlordControllerTest extends ControllerTestSupport {
     @Test
     void shouldMapAppExceptionFromService_toItsHttpStatus() throws Exception {
       when(landlordService.getLandlordDashboardStatsSummary(authUser))
-          .thenThrow(new AppException(UserException.USER_NOT_FOUND));
+          .thenThrow(UserException.notFound());
 
       mockMvc.perform(get(STATS_ENDPOINT))
           .andExpect(status().isNotFound())
-          .andExpect(jsonPath("$.error.code").value("USER_NOT_FOUND"));
+          .andExpect(jsonPath("$.error.message").value(UserException.notFound().getMessage()));
     }
   }
 }

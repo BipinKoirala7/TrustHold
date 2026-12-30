@@ -110,7 +110,7 @@ public class LeaseControllerTests extends ControllerTestSupport {
           LeaseStatus.ACTIVE,
           startDate,
           endDate);
-      when(leaseService.getUsersLeases(sampleAuthUser)).thenReturn(List.of(summary));
+      when(leaseService.getLeases(sampleAuthUser)).thenReturn(List.of(summary));
 
       // Act & Assert
       mockMvc.perform(get(BASE_URL))
@@ -119,20 +119,20 @@ public class LeaseControllerTests extends ControllerTestSupport {
           .andExpect(jsonPath("$.error").doesNotExist())
           .andExpect(jsonPath("$.data", hasSize(1)))
           .andExpect(jsonPath("$.data[0].id").value(leaseId.toString()))
-          .andExpect(jsonPath("$.data[0].propertyInfo.name").value("Sunrise Apartment"))
-          .andExpect(jsonPath("$.data[0].propertyInfo.city").value("Pokhara"))
+          .andExpect(jsonPath("$.data[0].propertySummary.name").value("Sunrise Apartment"))
+          .andExpect(jsonPath("$.data[0].propertySummary.city").value("Pokhara"))
           .andExpect(jsonPath("$.data[0].tenantName").value("John Doe"))
           .andExpect(jsonPath("$.data[0].depositAmount").value(50000.0))
           .andExpect(jsonPath("$.data[0].status").value("ACTIVE"))
           .andExpect(jsonPath("$.data[0].startDate").exists());
 
-      verify(leaseService).getUsersLeases(sampleAuthUser);
+      verify(leaseService).getLeases(sampleAuthUser);
     }
 
     @Test
     void shouldReturnOk_withEmptyList_whenUserHasNoLeases() throws Exception {
       // Arrange
-      when(leaseService.getUsersLeases(sampleAuthUser)).thenReturn(List.of());
+      when(leaseService.getLeases(sampleAuthUser)).thenReturn(List.of());
 
       // Act & Assert
       mockMvc.perform(get(BASE_URL))
@@ -154,7 +154,7 @@ public class LeaseControllerTests extends ControllerTestSupport {
           LeaseStatus.ACTIVE,
           Instant.now(),
           Instant.now().plus(1, ChronoUnit.MILLIS));
-      when(leaseService.getUsersLeases(sampleAuthUser)).thenReturn(List.of(summary));
+      when(leaseService.getLeases(sampleAuthUser)).thenReturn(List.of(summary));
 
       // Act & Assert
       mockMvc.perform(get(BASE_URL))
@@ -165,26 +165,26 @@ public class LeaseControllerTests extends ControllerTestSupport {
     @Test
     void shouldReturnUnauthorizedError_whenServiceThrowsUnauthorized() throws Exception {
       // Arrange
-      when(leaseService.getUsersLeases(sampleAuthUser))
-          .thenThrow(new AppException(AuthException.UNAUTHORIZED));
+      when(leaseService.getLeases(sampleAuthUser))
+          .thenThrow(AuthException.unauthorized());
 
       // Act & Assert
       mockMvc.perform(get(BASE_URL))
-          .andExpect(status().is(AuthException.UNAUTHORIZED.getHttpStatus().value()))
-          .andExpect(jsonPath("$.error.code").value(AuthException.UNAUTHORIZED.getErrCode()))
+          .andExpect(status().is(AuthException.unauthorized().getStatus().value()))
+          .andExpect(jsonPath("$.error.message").value(AuthException.unauthorized().getMessage()))
           .andExpect(jsonPath("$.data").doesNotExist());
     }
 
     @Test
     void shouldReturnPropertyNotFoundError_whenServiceThrowsPropertyNotFound() throws Exception {
       // Arrange
-      when(leaseService.getUsersLeases(sampleAuthUser))
-          .thenThrow(new AppException(PropertyException.PROPERTY_NOT_FOUND));
+      when(leaseService.getLeases(sampleAuthUser))
+          .thenThrow(PropertyException.notFound());
 
       // Act & Assert
       mockMvc.perform(get(BASE_URL))
-          .andExpect(status().is(PropertyException.PROPERTY_NOT_FOUND.getHttpStatus().value()))
-          .andExpect(jsonPath("$.error.code").value(PropertyException.PROPERTY_NOT_FOUND.getErrCode()));
+          .andExpect(status().is(PropertyException.notFound().getStatus().value()))
+          .andExpect(jsonPath("$.error.message").value(PropertyException.notFound().getMessage()));
     }
   }
 }

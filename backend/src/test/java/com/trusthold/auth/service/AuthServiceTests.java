@@ -114,7 +114,8 @@ public class AuthServiceTests {
 
       // Act & Assert
       AppException ex = assertThrows(AppException.class, () -> underTest.registerLocalUser(registerUserDto));
-      assertThat(ex.getCode()).isEqualTo(AuthException.USERNAME_ALREADY_EXISTS);
+      assertThat(ex.getStatus()).isEqualTo(AuthException.usernameAlreadyExists().getStatus());
+      assertThat(ex.getMessage()).isEqualTo(AuthException.usernameAlreadyExists().getMessage());
       verify(userLookup).existsByUsername(registerUserDto.username());
       verify(userLookup, never()).existsByEmail(registerUserDto.email());
       verify(userMapper, never()).createUserDtoToUser(registerUserDto);
@@ -130,7 +131,8 @@ public class AuthServiceTests {
 
       // Act & Assert
       AppException ex = assertThrows(AppException.class, () -> underTest.registerLocalUser(registerUserDto));
-      assertThat(ex.getCode()).isEqualTo(AuthException.EMAIL_ALREADY_EXISTS);
+      assertThat(ex.getStatus()).isEqualTo(AuthException.emailAlreadyExists().getStatus());
+      assertThat(ex.getMessage()).isEqualTo(AuthException.emailAlreadyExists().getMessage());
       verify(userLookup).existsByUsername(registerUserDto.username());
       verify(userLookup).existsByEmail(registerUserDto.email());
       verify(userMapper, never()).createUserDtoToUser(registerUserDto);
@@ -200,7 +202,8 @@ public class AuthServiceTests {
 
       // Act & Assert
       AppException ex = assertThrows(AppException.class, () -> underTest.registerOAuthUser(registerOAuthUserDto));
-      assertThat(ex.getCode()).isEqualTo(AuthException.USERNAME_ALREADY_EXISTS);
+      assertThat(ex.getStatus()).isEqualTo(AuthException.usernameAlreadyExists().getStatus());
+      assertThat(ex.getMessage()).isEqualTo(AuthException.usernameAlreadyExists().getMessage());
       verify(userLookup).existsByUsername(registerOAuthUserDto.username());
       verify(userLookup, never()).existsByEmail(registerOAuthUserDto.email());
       verify(userMapper, never()).createOAuthUserDtoToUser(registerOAuthUserDto);
@@ -215,7 +218,8 @@ public class AuthServiceTests {
 
       // Act & Assert
       AppException ex = assertThrows(AppException.class, () -> underTest.registerOAuthUser(registerOAuthUserDto));
-      assertThat(ex.getCode()).isEqualTo(AuthException.EMAIL_ALREADY_EXISTS);
+      assertThat(ex.getStatus()).isEqualTo(AuthException.emailAlreadyExists().getStatus());
+      assertThat(ex.getMessage()).isEqualTo(AuthException.emailAlreadyExists().getMessage());
       verify(userLookup).existsByUsername(registerOAuthUserDto.username());
       verify(userLookup).existsByEmail(registerOAuthUserDto.email());
       verify(userMapper, never()).createOAuthUserDtoToUser(registerOAuthUserDto);
@@ -271,7 +275,8 @@ public class AuthServiceTests {
 
       AppException ex = assertThrows(AppException.class, () -> underTest.loginUser(loginUserDto, mockResponse));
 
-      assertThat(ex.getCode()).isEqualTo(AuthException.INVALID_CREDENTIALS);
+      assertThat(ex.getStatus()).isEqualTo(AuthException.invalidCredentials().getStatus());
+      assertThat(ex.getMessage()).isEqualTo(AuthException.invalidCredentials().getMessage());
       verify(userLookup).findByEmail(loginUserDto.email());
       verify(passwordEncoder, never()).matches(anyString(), anyString());
       verify(jwtService, never()).generateRefreshToken(any(User.class));
@@ -286,7 +291,8 @@ public class AuthServiceTests {
 
       // Act & Assert
       AppException ex = assertThrows(AppException.class, () -> underTest.loginUser(loginUserDto, mockResponse));
-      assertThat(ex.getCode()).isEqualTo(AuthException.INVALID_CREDENTIALS);
+      assertThat(ex.getStatus()).isEqualTo(AuthException.invalidCredentials().getStatus());
+      assertThat(ex.getMessage()).isEqualTo(AuthException.invalidCredentials().getMessage());
       verify(userLookup).findByEmail(loginUserDto.email());
       verify(jwtService, never()).generateRefreshToken(any(User.class));
       verify(jwtService, never()).generateAccessToken(any(User.class));
@@ -300,7 +306,8 @@ public class AuthServiceTests {
 
       // Act & Assert
       AppException ex = assertThrows(AppException.class, () -> underTest.loginUser(loginUserDto, mockResponse));
-      assertThat(ex.getCode()).isEqualTo(AuthException.INVALID_CREDENTIALS);
+      assertThat(ex.getStatus()).isEqualTo(AuthException.invalidCredentials().getStatus());
+      assertThat(ex.getMessage()).isEqualTo(AuthException.invalidCredentials().getMessage());
       verify(passwordEncoder).matches(loginUserDto.password(), localUser.getPassword());
       verify(jwtService, never()).generateRefreshToken(any(User.class));
       verify(jwtService, never()).generateAccessToken(any(User.class));
@@ -482,7 +489,8 @@ public class AuthServiceTests {
     void shouldThrowAppException_whenAuthUserIsNull() {
       // Act & Assert
       AppException ex = assertThrows(AppException.class, () -> underTest.logoutUser(mockResponse, null));
-      assertThat(ex.getCode()).isEqualTo(AuthException.INVALID_TOKEN);
+      assertThat(ex.getStatus()).isEqualTo(AuthException.invalidToken().getStatus());
+      assertThat(ex.getMessage()).isEqualTo(AuthException.invalidToken().getMessage());
       verify(cookieService, never()).deleteRefreshTokenCookie(any(HttpServletResponse.class));
       verify(cookieService, never()).deleteAccessTokenCookie(any(HttpServletResponse.class));
       verify(activeRefreshTokenService, never()).removeActiveRefreshToken(any(UUID.class));

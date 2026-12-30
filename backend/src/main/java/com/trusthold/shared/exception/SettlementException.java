@@ -1,23 +1,42 @@
 package com.trusthold.shared.exception;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
-@AllArgsConstructor
-@Getter
-public enum SettlementException implements ExceptionCode {
+public class SettlementException extends AppException {
 
-  SETTLEMENT_PROPOSAL_NOT_PENDING("SETTLEMENT_PROPOSAL_NOT_PENDING", HttpStatus.CONFLICT, "This proposal is no longer open for agreement"),
-  SETTLEMENT_PROPOSAL_NOT_AGREED("SETTLEMENT_PROPOSAL_NOT_AGREED", HttpStatus.CONFLICT, "Both parties must agree before a settlement is created"),
-  SETTLEMENT_ALREADY_AGREED_BY_PARTY("SETTLEMENT_ALREADY_AGREED_BY_PARTY", HttpStatus.CONFLICT, "You have already agreed to this proposal"),
-  SETTLEMENT_ALREADY_CLOSED("SETTLEMENT_ALREADY_CLOSED", HttpStatus.CONFLICT, "This settlement is already closed"),
-  SETTLEMENT_NOT_PARTY("SETTLEMENT_NOT_PARTY", HttpStatus.FORBIDDEN, "You are not a party to this lease"),
-  SETTLEMENT_CANNOT_AGREE_OWN("SETTLEMENT_CANNOT_AGREE_OWN", HttpStatus.FORBIDDEN, "The proposer has already agreed; the other party must respond"),
-  SETTLEMENT_AMOUNTS_MISMATCH("SETTLEMENT_AMOUNTS_MISMATCH", HttpStatus.UNPROCESSABLE_CONTENT, "Refund and deduction must add up to the deposit amount"),
-  SETTLEMENT_DEPOSIT_NOT_HELD("SETTLEMENT_DEPOSIT_NOT_HELD", HttpStatus.CONFLICT, "No deposit is currently held for this lease");
+  private SettlementException(HttpStatus status, String message) {
+    super(status, message);
+  }
 
-  private final String errCode;
-  private final HttpStatus httpStatus;
-  private final String message;
+  public static SettlementException proposalNotPending() {
+    return new SettlementException(HttpStatus.CONFLICT, "This proposal is no longer open for agreement");
+  }
+
+  public static SettlementException proposalNotAgreed() {
+    return new SettlementException(HttpStatus.CONFLICT, "Both parties must agree before a settlement is created");
+  }
+
+  public static SettlementException alreadyAgreedByParty() {
+    return new SettlementException(HttpStatus.CONFLICT, "You have already agreed to this proposal");
+  }
+
+  public static SettlementException alreadyClosed() {
+    return new SettlementException(HttpStatus.CONFLICT, "This settlement is already closed");
+  }
+
+  public static SettlementException notParty() {
+    return new SettlementException(HttpStatus.FORBIDDEN, "You are not a party to this lease");
+  }
+
+  public static SettlementException cannotAgreeOwn() {
+    return new SettlementException(HttpStatus.FORBIDDEN, "The proposer has already agreed; the other party must respond");
+  }
+
+  public static SettlementException amountsMismatch() {
+    return new SettlementException(HttpStatus.UNPROCESSABLE_CONTENT, "Refund and deduction must add up to the deposit amount");
+  }
+
+  public static SettlementException depositNotHeld() {
+    return new SettlementException(HttpStatus.CONFLICT, "No deposit is currently held for this lease");
+  }
 }

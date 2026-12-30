@@ -1,24 +1,46 @@
 package com.trusthold.shared.exception;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
-@AllArgsConstructor
-@Getter
-public enum AuthException implements ExceptionCode {
+public class AuthException extends AppException {
 
-  UNAUTHORIZED("AUTH_UNAUTHORIZED", HttpStatus.UNAUTHORIZED, "Please Log in"),
-  FORBIDDEN("AUTH_FORBIDDEN", HttpStatus.FORBIDDEN, "You are not allowed to access this resource"),
-  EXPIRED_PASSWORD_RESET_TOKEN("AUTH_RESET_TOKEN_EXPIRED", HttpStatus.BAD_REQUEST, "Password reset token has expired"),
-  INVALID_PASSWORD_RESET_TOKEN("AUTH_RESET_TOKEN_INVALID", HttpStatus.BAD_REQUEST, "Password reset token is invalid"),
-  EMAIL_ALREADY_EXISTS("AUTH_EMAIL_TAKEN", HttpStatus.CONFLICT, "Email is already registered"),
-  USERNAME_ALREADY_EXISTS("AUTH_USERNAME_TAKEN", HttpStatus.CONFLICT, "Username is already taken"),
-  INVALID_CREDENTIALS("AUTH_INVALID_CREDENTIALS", HttpStatus.UNAUTHORIZED, "Invalid credentials"),
-  INVALID_ROLE_FOR_REGISTRATION("AUTH_REGISTRATION_ROLE_INVALID", HttpStatus.BAD_REQUEST, "Role not allowed for registration"),
-  INVALID_TOKEN("AUTH_INVALID_TOKEN", HttpStatus.UNAUTHORIZED, "Please Log in");
+  private AuthException(HttpStatus status, String message) {
+    super(status, message);
+  }
 
-  private final String errCode;
-  private final HttpStatus httpStatus;
-  private final String message;
+  public static AuthException unauthorized() {
+    return new AuthException(HttpStatus.UNAUTHORIZED, "Please Log in");
+  }
+
+  public static AuthException forbidden() {
+    return new AuthException(HttpStatus.FORBIDDEN, "You are not allowed to access this resource");
+  }
+
+  public static AuthException expiredPasswordResetToken() {
+    return new AuthException(HttpStatus.BAD_REQUEST, "Password reset token has expired");
+  }
+
+  public static AuthException invalidPasswordResetToken() {
+    return new AuthException(HttpStatus.BAD_REQUEST, "Password reset token is invalid");
+  }
+
+  public static AuthException emailAlreadyExists() {
+    return new AuthException(HttpStatus.CONFLICT, "Email is already registered");
+  }
+
+  public static AuthException usernameAlreadyExists() {
+    return new AuthException(HttpStatus.CONFLICT, "Username is already taken");
+  }
+
+  public static AuthException invalidCredentials() {
+    return new AuthException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
+  }
+
+  public static AuthException invalidRoleForRegistration() {
+    return new AuthException(HttpStatus.BAD_REQUEST, "Role not allowed for registration");
+  }
+
+  public static AuthException invalidToken() {
+    return new AuthException(HttpStatus.UNAUTHORIZED, "Please Log in");
+  }
 }

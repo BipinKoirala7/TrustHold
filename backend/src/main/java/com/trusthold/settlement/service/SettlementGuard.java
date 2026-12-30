@@ -18,38 +18,38 @@ public class SettlementGuard {
 
   public void requireParty(Lease lease, UUID userId) {
     if (!userId.equals(lease.getTenantId()) && !userId.equals(lease.getLandlordId())) {
-      throw new AppException(SettlementException.SETTLEMENT_NOT_PARTY);
+      throw SettlementException.notParty();
     }
   }
 
   public void validateCreate(Lease lease, UUID userId, CreateSettlementProposalRequest req) {
     requireParty(lease, userId);
-    if (lease.isSettled()) throw new AppException(LeaseException.LEASE_ALREADY_SETTLED);
-    if (lease.getStatus() != LeaseStatus.MOVED_OUT) throw new AppException(LeaseException.LEASE_NOT_MOVED_OUT);
+    if (lease.isSettled()) throw LeaseException.alreadySettled();
+    if (lease.getStatus() != LeaseStatus.MOVED_OUT) throw LeaseException.notMovedOut();
     if (lease.getDepositAmount() == null || lease.getDepositAmount().signum() <= 0) {
-      throw new AppException(SettlementException.SETTLEMENT_DEPOSIT_NOT_HELD);
+      throw SettlementException.depositNotHeld();
     }
     if (req.refundToTenant().add(req.deductionAmount()).compareTo(lease.getDepositAmount()) != 0) {
-      throw new AppException(SettlementException.SETTLEMENT_AMOUNTS_MISMATCH);
+      throw SettlementException.amountsMismatch();
     }
   }
 
   public void validateAgree(Lease lease, Proposal proposal, UUID userId) {
     requireParty(lease, userId);
     if (!proposal.getLeaseId().equals(lease.getId())) {
-      throw new AppException(SettlementException.SETTLEMENT_NOT_PARTY);
+      throw SettlementException.notParty();
     }
     if (proposal.getStatus() != ProposalStatus.PENDING) {
-      throw new AppException(SettlementException.SETTLEMENT_PROPOSAL_NOT_PENDING);
+      throw SettlementException.proposalNotPending();
     }
     boolean isTenant = userId.equals(lease.getTenantId());
     boolean alreadyAgreed = isTenant ? proposal.getTenantAgreedAt() != null
         : proposal.getLandlordAgreedAt() != null;
-    if (alreadyAgreed) throw new AppException(SettlementException.SETTLEMENT_ALREADY_AGREED_BY_PARTY);
+    if (alreadyAgreed) throw SettlementException.alreadyAgreedByParty();
   }
 
   public void validateClose(Lease lease, Settlement settlement) {
-    if (lease.getStatus() != LeaseStatus.SETTLEMENT_AGREED) throw new AppException(LeaseException.LEASE_NOT_AGREED);
-    if (settlement.getClosedAt() != null) throw new AppException(SettlementException.SETTLEMENT_ALREADY_CLOSED);
+    if (lease.getStatus() != LeaseStatus.SETTLEMENT_AGREED) throw LeaseException.notAgreed();
+    if (settlement.getClosedAt() != null) throw SettlementException.alreadyClosed();
   }
 }

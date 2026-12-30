@@ -3,6 +3,7 @@ package com.trusthold.user.controller;
 import com.trusthold.shared.exception.UserException;
 import com.trusthold.shared.controller.ControllerTestSupport;
 import com.trusthold.shared.exception.AppException;
+import com.trusthold.lease.service.LeaseActivityService;
 import com.trusthold.user.dtos.UpdateUserDto;
 import com.trusthold.user.service.UserService;
 import org.junit.jupiter.api.Nested;
@@ -16,6 +17,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -29,6 +31,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(UserController.class)
 @AutoConfigureMockMvc(addFilters = false)
 public class UserControllerTests extends ControllerTestSupport {
+
+  @MockitoBean
+  private LeaseActivityService leaseActivityService;
 
   @MockitoBean
   private UserService userService;
@@ -48,12 +53,13 @@ public class UserControllerTests extends ControllerTestSupport {
 
     @Test
     void shouldReturnNotFound_whenAppExceptionIsUserNotFound() throws Exception {
-      doThrow(new AppException(UserException.USER_NOT_FOUND))
+      doThrow(UserException.notFound())
           .when(userService)
           .getAuthenticatedUser(any());
 
       mockMvc.perform(get(GET_ME_ENDPOINT))
-          .andExpect(status().isNotFound());
+          .andExpect(status().isNotFound())
+          .andExpect(jsonPath("$.error.message").value(UserException.notFound().getMessage()));
     }
   }
 
@@ -88,14 +94,15 @@ public class UserControllerTests extends ControllerTestSupport {
 
     @Test
     void shouldReturnNotFound_whenAppExceptionIsUserNotFound() throws Exception {
-      doThrow(new AppException(UserException.USER_NOT_FOUND))
+      doThrow(UserException.notFound())
           .when(userService)
           .updateUser(any(), any(UpdateUserDto.class));
 
       mockMvc.perform(put(UPDATE_USER_ENDPOINT)
               .contentType("application/json")
               .content(objectMapper.writeValueAsString(updateUserDto)))
-          .andExpect(status().isNotFound());
+          .andExpect(status().isNotFound())
+          .andExpect(jsonPath("$.error.message").value(UserException.notFound().getMessage()));
     }
   }
 }

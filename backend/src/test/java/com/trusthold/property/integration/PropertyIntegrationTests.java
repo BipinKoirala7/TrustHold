@@ -182,9 +182,9 @@ public class PropertyIntegrationTests extends IntegrationTestSupport {
       ResponseEntity<ApiResponse<Property>> response =
           get(PROPERTY_PATH + "/" + UUID.randomUUID(), landlordHeaders, Property.class);
 
-      assertThat(response.getStatusCode()).isEqualTo(PropertyException.PROPERTY_NOT_FOUND.getHttpStatus());
+      assertThat(response.getStatusCode()).isEqualTo(PropertyException.notFound().getStatus());
       assertThat(response.getBody()).isNotNull();
-      assertThat(response.getBody().error().message()).isEqualTo(PropertyException.PROPERTY_NOT_FOUND.getMessage());
+      assertThat(response.getBody().error().message()).isEqualTo(PropertyException.notFound().getMessage());
     }
 
     // Ownership isolation: the real findByIdAndLandlordId query hides other landlords' properties.
@@ -195,9 +195,9 @@ public class PropertyIntegrationTests extends IntegrationTestSupport {
       ResponseEntity<ApiResponse<Property>> response =
           get(PROPERTY_PATH + "/" + others.getId(), landlordHeaders, Property.class);
 
-      assertThat(response.getStatusCode()).isEqualTo(PropertyException.PROPERTY_NOT_FOUND.getHttpStatus());
+      assertThat(response.getStatusCode()).isEqualTo(PropertyException.notFound().getStatus());
       assertThat(response.getBody()).isNotNull();
-      assertThat(response.getBody().error().message()).isEqualTo(PropertyException.PROPERTY_NOT_FOUND.getMessage());
+      assertThat(response.getBody().error().message()).isEqualTo(PropertyException.notFound().getMessage());
     }
 
     @Test
@@ -248,19 +248,19 @@ public class PropertyIntegrationTests extends IntegrationTestSupport {
 
       ResponseEntity<ApiResponse<Void>> response = deleteProperty(created.getId().toString(), landlordHeaders);
 
-      assertThat(response.getStatusCode()).isEqualTo(PropertyException.PROPERTY_CANNOT_BE_ARCHIVED.getHttpStatus());
+      assertThat(response.getStatusCode()).isEqualTo(PropertyException.cannotBeArchived().getStatus());
       assertThat(response.getBody()).isNotNull();
       assertThat(response.getBody().error().message())
-          .isEqualTo(PropertyException.PROPERTY_CANNOT_BE_ARCHIVED.getMessage());
+          .isEqualTo(PropertyException.cannotBeArchived().getMessage());
     }
 
     @Test
     void shouldReturnNotFound_whenPropertyDoesNotExist() {
       ResponseEntity<ApiResponse<Void>> response = deleteProperty(UUID.randomUUID().toString(), landlordHeaders);
 
-      assertThat(response.getStatusCode()).isEqualTo(PropertyException.PROPERTY_NOT_FOUND.getHttpStatus());
+      assertThat(response.getStatusCode()).isEqualTo(PropertyException.notFound().getStatus());
       assertThat(response.getBody()).isNotNull();
-      assertThat(response.getBody().error().message()).isEqualTo(PropertyException.PROPERTY_NOT_FOUND.getMessage());
+      assertThat(response.getBody().error().message()).isEqualTo(PropertyException.notFound().getMessage());
     }
 
     @Test
@@ -269,7 +269,7 @@ public class PropertyIntegrationTests extends IntegrationTestSupport {
 
       ResponseEntity<ApiResponse<Void>> response = deleteProperty(others.getId().toString(), landlordHeaders);
 
-      assertThat(response.getStatusCode()).isEqualTo(PropertyException.PROPERTY_NOT_FOUND.getHttpStatus());
+      assertThat(response.getStatusCode()).isEqualTo(PropertyException.notFound().getStatus());
       assertThat(propertyRepository.findById(others.getId()).orElseThrow().getIsArchived()).isFalse();
     }
 

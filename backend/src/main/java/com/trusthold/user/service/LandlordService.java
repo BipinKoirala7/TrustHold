@@ -27,7 +27,7 @@ public class LandlordService {
    */
   @PreAuthorize("hasRole('LANDLORD')")
   public LandlordDashboardSummaryDto getLandlordDashboardStatsSummary(AuthUser authUser) {
-    Guard.requireNotNull(authUser, new AppException(AuthException.UNAUTHORIZED));
+    Guard.requireNotNull(authUser, AuthException.unauthorized());
 
     ZoneId zoneId = ZoneId.of("Asia/Kathmandu");
     YearMonth yearMonth = YearMonth.now(zoneId);

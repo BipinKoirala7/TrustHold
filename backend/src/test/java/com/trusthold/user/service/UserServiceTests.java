@@ -68,8 +68,8 @@ public class UserServiceTests {
       // Act & Assert
       assertThatThrownBy(() -> userService.getAuthenticatedUser(null))
           .isInstanceOf(AppException.class)
-          .extracting("code")
-          .isEqualTo(AuthException.INVALID_TOKEN);
+          .hasFieldOrPropertyWithValue("status", AuthException.invalidToken().getStatus())
+          .hasMessage(AuthException.invalidToken().getMessage());
     }
 
     @Test
@@ -80,8 +80,8 @@ public class UserServiceTests {
       // Act & Assert
       assertThatThrownBy(() -> userService.getAuthenticatedUser(sampleAuthUser))
           .isInstanceOf(AppException.class)
-          .extracting("code")
-          .isEqualTo(UserException.USER_NOT_FOUND);
+          .hasFieldOrPropertyWithValue("status", UserException.notFound().getStatus())
+          .hasMessage(UserException.notFound().getMessage());
     }
 
     @Test
@@ -116,8 +116,8 @@ public class UserServiceTests {
       // Act & Assert
       assertThatThrownBy(() -> userService.updateUser(null, updateUserDto))
           .isInstanceOf(AppException.class)
-          .extracting("code")
-          .isEqualTo(AuthException.INVALID_TOKEN);
+          .hasFieldOrPropertyWithValue("status", AuthException.invalidToken().getStatus())
+          .hasMessage(AuthException.invalidToken().getMessage());
     }
 
     @Test
@@ -177,8 +177,8 @@ public class UserServiceTests {
 
       assertThatThrownBy(() -> userLookup.getByEmail("missing@example.com"))
           .isInstanceOf(AppException.class)
-          .extracting("code")
-          .isEqualTo(UserException.USER_NOT_FOUND);
+          .hasFieldOrPropertyWithValue("status", UserException.notFound().getStatus())
+          .hasMessage(UserException.notFound().getMessage());
     }
   }
 

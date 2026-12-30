@@ -89,7 +89,8 @@ public class PasswordResetTokenServiceServiceTests {
 
       // Act & Assert
       AppException ex = assertThrows(AppException.class, () -> underTest.forgotPassword(forgotPasswordDto));
-      assertThat(ex.getCode()).isEqualTo(UserException.USER_NOT_FOUND);
+      assertThat(ex.getStatus()).isEqualTo(UserException.notFound().getStatus());
+      assertThat(ex.getMessage()).isEqualTo(UserException.notFound().getMessage());
       verify(userLookup).findByEmail(forgotPasswordDto.email());
       verify(passwordResetTokenRepository, never()).save(any(PasswordResetToken.class));
       verify(applicationEventPublisher, never()).publishEvent(any(PasswordResetEvent.class));
@@ -228,7 +229,8 @@ public class PasswordResetTokenServiceServiceTests {
 
       // Act & Assert
       AppException ex = assertThrows(AppException.class, () -> underTest.resetPassword(mockResponse, resetPasswordDto));
-      assertThat(ex.getCode()).isEqualTo(AuthException.INVALID_PASSWORD_RESET_TOKEN);
+      assertThat(ex.getStatus()).isEqualTo(AuthException.invalidPasswordResetToken().getStatus());
+      assertThat(ex.getMessage()).isEqualTo(AuthException.invalidPasswordResetToken().getMessage());
       verify(passwordResetTokenRepository).findByTokenHash(hash);
       verify(passwordResetTokenRepository, never()).consume(anyString(), any());
     }
@@ -243,7 +245,8 @@ public class PasswordResetTokenServiceServiceTests {
 
       // Act & Assert
       AppException ex = assertThrows(AppException.class, () -> underTest.resetPassword(mockResponse, resetPasswordDto));
-      assertThat(ex.getCode()).isEqualTo(AuthException.EXPIRED_PASSWORD_RESET_TOKEN);
+      assertThat(ex.getStatus()).isEqualTo(AuthException.expiredPasswordResetToken().getStatus());
+      assertThat(ex.getMessage()).isEqualTo(AuthException.expiredPasswordResetToken().getMessage());
       verify(passwordResetTokenRepository).findByTokenHash(hash);
       verify(passwordResetTokenRepository).consume(eq(hash), any(Instant.class));
       verify(userLookup, never()).getById(any(UUID.class));
@@ -256,11 +259,12 @@ public class PasswordResetTokenServiceServiceTests {
       when(passwordResetTokenRepository.findByTokenHash(hash)).thenReturn(Optional.of(passwordResetToken));
       when(passwordResetTokenRepository.consume(eq(hash), any(Instant.class))).thenReturn(1);
       when(userLookup.getById(passwordResetToken.getUserId()))
-          .thenThrow(new AppException(UserException.USER_NOT_FOUND));
+          .thenThrow(UserException.notFound());
 
       // Act & Assert
       AppException ex = assertThrows(AppException.class, () -> underTest.resetPassword(mockResponse, resetPasswordDto));
-      assertThat(ex.getCode()).isEqualTo(UserException.USER_NOT_FOUND);
+      assertThat(ex.getStatus()).isEqualTo(UserException.notFound().getStatus());
+      assertThat(ex.getMessage()).isEqualTo(UserException.notFound().getMessage());
       verify(passwordResetTokenRepository).findByTokenHash(hash);
       verify(passwordResetTokenRepository).consume(eq(hash), any(Instant.class));
       verify(userLookup).getById(passwordResetToken.getUserId());
@@ -319,7 +323,8 @@ public class PasswordResetTokenServiceServiceTests {
 
       // Act & Assert
       AppException ex = assertThrows(AppException.class, () -> underTest.resetPassword(mockResponse, resetPasswordDto));
-      assertThat(ex.getCode()).isEqualTo(AuthException.EXPIRED_PASSWORD_RESET_TOKEN);
+      assertThat(ex.getStatus()).isEqualTo(AuthException.expiredPasswordResetToken().getStatus());
+      assertThat(ex.getMessage()).isEqualTo(AuthException.expiredPasswordResetToken().getMessage());
       verify(passwordResetTokenRepository).findByTokenHash(hash);
       verify(passwordResetTokenRepository).consume(eq(hash), any(Instant.class));
       verify(userLookup, never()).getById(any(UUID.class));

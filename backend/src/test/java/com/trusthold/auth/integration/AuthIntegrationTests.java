@@ -196,10 +196,10 @@ public class AuthIntegrationTests extends IntegrationTestSupport {
     void shouldFailTokenRefresh_whenUserIsNotAuthenticated() {
       ResponseEntity<ApiResponse<Void>> response = post(TOKEN_REFRESH_PATH, getHeaders(), null);
 
-      assertThat(response.getStatusCode()).isEqualTo(AuthException.INVALID_TOKEN.getHttpStatus());
+      assertThat(response.getStatusCode()).isEqualTo(AuthException.invalidToken().getStatus());
       assertThat(response.getBody()).isNotNull();
       assertThat(response.getBody().error()).isNotNull();
-      assertThat(response.getBody().error().message()).isEqualTo(AuthException.INVALID_TOKEN.getMessage());
+      assertThat(response.getBody().error().message()).isEqualTo(AuthException.invalidToken().getMessage());
     }
   }
 
@@ -245,9 +245,9 @@ public class AuthIntegrationTests extends IntegrationTestSupport {
 
       ResponseEntity<ApiResponse<Void>> response = post(RESET_PASSWORD_PATH, getHeaders(), validResetPasswordDto);
 
-      assertThat(response.getStatusCode()).isEqualTo(AuthException.EXPIRED_PASSWORD_RESET_TOKEN.getHttpStatus());
+      assertThat(response.getStatusCode()).isEqualTo(AuthException.expiredPasswordResetToken().getStatus());
       assertThat(response.getBody()).isNotNull();
-      assertThat(response.getBody().error().message()).isEqualTo(AuthException.EXPIRED_PASSWORD_RESET_TOKEN.getMessage());
+      assertThat(response.getBody().error().message()).isEqualTo(AuthException.expiredPasswordResetToken().getMessage());
     }
   }
 
@@ -274,9 +274,9 @@ public class AuthIntegrationTests extends IntegrationTestSupport {
     void shouldFail_whenUserIsNotLoggedIn(){
       ResponseEntity<ApiResponse<Void>> response = post(LOG_OUT_PATH, getHeaders(), null);
 
-      assertThat(response.getStatusCode()).isEqualTo(AuthException.UNAUTHORIZED.getHttpStatus());
+      assertThat(response.getStatusCode()).isEqualTo(AuthException.unauthorized().getStatus());
       assertThat(response.getBody()).isNotNull();
-      assertThat(response.getBody().error().message()).isEqualTo(AuthException.UNAUTHORIZED.getMessage());
+      assertThat(response.getBody().error().message()).isEqualTo(AuthException.unauthorized().getMessage());
     }
   }
 }

@@ -46,7 +46,8 @@ public class LeaseInvitationService {
   private final PropertyService propertyService;
   private final EmailService emailService;
   private final UserLookup userLookup;
-  private final LeaseHelper leaseHelper;
+  private final LeaseLookup leaseLookup;
+  private final LeaseService leaseService;
 
   @Transactional
   public void inviteTenant(@NotBlank String landlordName, @NotNull Property property, @NotNull Lease lease, @NotBlank @Email String tenantEmail){
@@ -64,7 +65,7 @@ public class LeaseInvitationService {
       emailService.sendLeaseInvitationEmail(tenantEmail, dto, rawToken);
     } catch (ResendException e){
       log.error("Failed to send lease invitation email to tenant={} for lease={}", tenantEmail, lease.getId(), e);
-      throw new AppException(LeaseException.LEASE_INVITATION_FAILED);
+      throw LeaseException.invitationFailed();
     }
   }
 
@@ -91,18 +92,18 @@ public class LeaseInvitationService {
 
   @Transactional
   public void acceptInvitation(AuthUser authUser, AcceptLeaseInvitationDto acceptLeaseInvitationDto) {
-    Guard.requireNotNull(authUser, new AppException(AuthException.UNAUTHORIZED));
+    Guard.requireNotNull(authUser, AuthException.unauthorized());
 
     LeaseInvitationToken token = leaseInvitationTokenRepository
         .findNonExpiredInvitation(TokenService.sha256Hex(acceptLeaseInvitationDto.invitationToken()))
-        .orElseThrow(() -> new AppException(LeaseException.LEASE_INVITATION_NOT_FOUND));
+        .orElseThrow(LeaseException::invitationNotFound);
 
     log.info("Accepting lease invitation for lease={} for tenant={}", token.getLeaseId(), token.getTenantEmail());
 
     User tenant = userLookup.findById(authUser.id())
-        .orElseThrow(() -> new AppException(AuthException.UNAUTHORIZED));
+        .orElseThrow(AuthException::unauthorized);
 
-    Lease lease = leaseHelper.getLeaseById(token.getLeaseId());
+    Lease lease = leaseLookup.getLeaseById(token.getLeaseId());
     User landlord = userLookup.getById(lease.getLandlordId());
     Property property = propertyService.getPropertyById(lease.getPropertyId());
 
@@ -111,10 +112,10 @@ public class LeaseInvitationService {
 
     if(!tenant.getEmail().equalsIgnoreCase(token.getTenantEmail())){
       log.error("Tenant email mismatch: expected={}, actual={}", token.getTenantEmail(), tenant.getEmail());
-      throw new AppException(LeaseException.LEASE_INVITATION_EMAIL_MISMATCH);
+      throw LeaseException.invitationEmailMismatch();
     }
 
-    leaseHelper.addTenantToLease(token.getLeaseId(), tenant.getId());
+    leaseService.addTenantToLease(token.getLeaseId(), tenant.getId());
     deleteStaleInvitationTokens(token.getLeaseId());
     eventPublisher.publishEvent(new LeaseJoinedEvent(
         landlord.getEmail(),

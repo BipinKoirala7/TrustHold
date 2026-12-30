@@ -40,8 +40,8 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ApiResponse<Void>> handleAppException(AppException ex) {
     log.debug("App exception", ex);
     return ResponseEntity
-        .status(ex.getCode().getHttpStatus())
-        .body(ApiResponse.error(ex.getCode().getErrCode(), ex.getMessage()));
+        .status(ex.getStatus())
+        .body(ApiResponse.error(ex.getMessage()));
   }
 
   // Validation Exceptions
@@ -55,7 +55,7 @@ public class GlobalExceptionHandler {
     String message = String.join("; ", errors.values());
 
     log.warn("Validation errors: {}", errors);
-    return ApiResponse.error("VALIDATION_ERROR", message);
+    return ApiResponse.error(message);
   }
 
   @ExceptionHandler(ConstraintViolationException.class)
@@ -74,7 +74,7 @@ public class GlobalExceptionHandler {
     String message = String.join("; ", errors.values());
 
     log.warn("Constraint violations: {}", errors);
-    return ApiResponse.error("VALIDATION_ERROR", message);
+    return ApiResponse.error(message);
   }
 
   @ExceptionHandler(HandlerMethodValidationException.class)
@@ -96,7 +96,7 @@ public class GlobalExceptionHandler {
         .collect(Collectors.joining("; "));
 
     log.warn("Handler method validation errors: {}", errors);
-    return ApiResponse.error("VALIDATION_ERROR", message);
+    return ApiResponse.error(message);
   }
 
   // Malformed Request Exception
@@ -104,49 +104,49 @@ public class GlobalExceptionHandler {
   @ResponseStatus(HttpStatus.BAD_REQUEST)
   public ApiResponse<Void> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex, HttpServletRequest req) {
     log.warn("{} {} -> {}", req.getMethod(), req.getRequestURI(), "Http message not readable", ex);
-    return ApiResponse.error("MALFORMED_REQUEST", "Please send a valid information");
+    return ApiResponse.error("Please send a valid information");
   }
 
   @ExceptionHandler(MethodArgumentTypeMismatchException.class)
   @ResponseStatus(HttpStatus.BAD_REQUEST)
   public ApiResponse<Void> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException ex, HttpServletRequest req) {
     log.warn("{} {} -> {}", req.getMethod(), req.getRequestURI(), "Method argument type mismatch", ex);
-    return ApiResponse.error("INVALID_PARAMETER", "Invalid value for parameter '" + ex.getName() + "'");
+    return ApiResponse.error("Invalid value for parameter '" + ex.getName() + "'");
   }
 
   @ExceptionHandler(MissingServletRequestParameterException.class)
   @ResponseStatus(HttpStatus.BAD_REQUEST)
   public ApiResponse<Void> handleMissingServletRequestParameterException(MissingServletRequestParameterException ex, HttpServletRequest req) {
     log.warn("{} {} -> {}", req.getMethod(), req.getRequestURI(), "Missing request parameter", ex);
-    return ApiResponse.error("MISSING_PARAMETER", "Missing required parameter '" + ex.getParameterName() + "'");
+    return ApiResponse.error("Missing required parameter '" + ex.getParameterName() + "'");
   }
 
   @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
   @ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
   public ApiResponse<Void> handleHttpRequestMethodNotSupportedException(HttpRequestMethodNotSupportedException ex, HttpServletRequest req) {
     log.warn("{} {} -> {}", req.getMethod(), req.getRequestURI(), "HTTP request method not supported", ex);
-    return ApiResponse.error("METHOD_NOT_ALLOWED", "HTTP method not supported for this endpoint");
+    return ApiResponse.error("HTTP method not supported for this endpoint");
   }
 
   @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
   @ResponseStatus(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
   public ApiResponse<Void> handleHttpMediaTypeNotSupportedException(HttpMediaTypeNotSupportedException ex, HttpServletRequest req) {
     log.warn("{} {} -> {}", req.getMethod(), req.getRequestURI(), "Unsupported media type", ex);
-    return ApiResponse.error("UNSUPPORTED_MEDIA_TYPE", "Content type not supported");
+    return ApiResponse.error("Content type not supported");
   }
 
   @ExceptionHandler(NoResourceFoundException.class)
   @ResponseStatus(HttpStatus.NOT_FOUND)
   public ApiResponse<Void> handleNoResourceFoundException(NoResourceFoundException ex, HttpServletRequest req) {
     log.warn("{} {} -> {}", req.getMethod(), req.getRequestURI(), "Resource not found", ex);
-    return ApiResponse.error("RESOURCE_NOT_FOUND", "Resource not found");
+    return ApiResponse.error("Resource not found");
   }
 
   @ExceptionHandler(MaxUploadSizeExceededException.class)
   @ResponseStatus(HttpStatus.CONTENT_TOO_LARGE)
   public ApiResponse<Void> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException ex, HttpServletRequest req) {
     log.warn("{} {} -> {}", req.getMethod(), req.getRequestURI(), "Max upload size exceeded", ex);
-    return ApiResponse.error("FILE_TOO_LARGE", "File exceeds the maximum allowed size");
+    return ApiResponse.error("File exceeds the maximum allowed size");
   }
 
   // Security Exceptions
@@ -154,21 +154,21 @@ public class GlobalExceptionHandler {
   @ResponseStatus(HttpStatus.FORBIDDEN)
   public ApiResponse<Void> handleAccessDeniedException(AccessDeniedException ex, HttpServletRequest req) {
     log.warn("{} {} -> {}", req.getMethod(), req.getRequestURI(), "Access denied", ex);
-    return ApiResponse.error("ACCESS_DENIED", "You do not have permission to perform this action");
+    return ApiResponse.error("You do not have permission to perform this action");
   }
 
   @ExceptionHandler({AuthenticationException.class, BadCredentialsException.class})
   @ResponseStatus(HttpStatus.UNAUTHORIZED)
   public ApiResponse<Void> handleAuthenticationException(Exception ex, HttpServletRequest req) {
     log.warn("{} {} -> {}", req.getMethod(), req.getRequestURI(), "Invalid credentials", ex);
-    return ApiResponse.error("INVALID_CREDENTIALS", "Invalid credentials");
+    return ApiResponse.error("Invalid credentials");
   }
 
   @ExceptionHandler(WeakKeyException.class)
   @ResponseStatus(HttpStatus.BAD_REQUEST)
   public ApiResponse<Void> handleWeakKeyException(WeakKeyException ex, HttpServletRequest req) {
     log.warn("{} {} -> {}", req.getMethod(), req.getRequestURI(), "Weak key", ex);
-    return ApiResponse.error("INTERNAL_SERVER_ERROR", "An unexpected error occurred. Please try again later.");
+    return ApiResponse.error("An unexpected error occurred. Please try again later.");
   }
 
   // Database Exceptions
@@ -176,7 +176,7 @@ public class GlobalExceptionHandler {
   @ResponseStatus(HttpStatus.BAD_REQUEST)
   public ApiResponse<Void> handleDataIntegrityViolationException(DataIntegrityViolationException ex, HttpServletRequest req) {
     log.warn("{} {} -> {}", req.getMethod(), req.getRequestURI(), "Data integrity violation", ex);
-    return ApiResponse.error("DATA_INTEGRITY_VIOLATION", "Request conflicts with existing data");
+    return ApiResponse.error("Request conflicts with existing data");
   }
 
   @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
@@ -185,14 +185,14 @@ public class GlobalExceptionHandler {
       ObjectOptimisticLockingFailureException ex,
       HttpServletRequest req) {
     log.warn("{} {} -> {}", req.getMethod(), req.getRequestURI(), "Optimistic locking failure", ex);
-    return ApiResponse.error("OPTIMISTIC_LOCK_FAILURE", "This record was changed by someone else. Please refresh and try again");
+    return ApiResponse.error("This record was changed by someone else. Please refresh and try again");
   }
 
   @ExceptionHandler(IllegalArgumentException.class)
   @ResponseStatus(HttpStatus.BAD_REQUEST)
   public ApiResponse<Void> handleIllegalArgumentException(IllegalArgumentException ex, HttpServletRequest req) {
     log.warn("{} {} -> {}", req.getMethod(), req.getRequestURI(), "Invalid argument", ex);
-    return ApiResponse.error("INVALID_ARGUMENT", "The provided argument is invalid");
+    return ApiResponse.error("The provided argument is invalid");
   }
 
   // Generic Exception Handler (Catch-all)
@@ -200,6 +200,6 @@ public class GlobalExceptionHandler {
   @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
   public ApiResponse<Void> handleException(Exception ex, HttpServletRequest req) {
     log.error("Unhandled exception on {} {}", req.getMethod(), req.getRequestURI(), ex);
-    return ApiResponse.error("INTERNAL_SERVER_ERROR", "An unexpected error occurred. Please try again later.");
+    return ApiResponse.error("An unexpected error occurred. Please try again later.");
   }
 }

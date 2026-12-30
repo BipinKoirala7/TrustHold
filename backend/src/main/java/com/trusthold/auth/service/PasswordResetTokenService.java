@@ -51,7 +51,7 @@ public class PasswordResetTokenService {
           applicationEventPublisher.publishEvent(new PasswordResetEvent(user.getEmail(), user.getFirstName(), rawToken));
     }, () -> {
          log.warn("Password reset requested for non-existent email={}", forgotPasswordDto.email());
-         throw new AppException(UserException.USER_NOT_FOUND);
+         throw UserException.notFound();
         });
   }
 
@@ -79,13 +79,13 @@ public class PasswordResetTokenService {
         .findByTokenHash(hash)
         .orElseThrow(() -> {
           log.warn("Invalid password reset token");
-          return new AppException(AuthException.INVALID_PASSWORD_RESET_TOKEN);
+          return AuthException.invalidPasswordResetToken();
         });
 
     int consumed = passwordResetTokenRepository.consume(hash, Instant.now());
     if (consumed != 1) {
       log.warn("Password reset token expired for userId={}", passwordResetToken.getUserId());
-      throw new AppException(AuthException.EXPIRED_PASSWORD_RESET_TOKEN);
+      throw AuthException.expiredPasswordResetToken();
     }
 
     User user = userLookup.getById(passwordResetToken.getUserId());

@@ -31,6 +31,6 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
     response.setContentType("application/json");
 
-    response.getWriter().write(objectMapper.writeValueAsString(ApiResponse.error(AuthException.UNAUTHORIZED)));
+    response.getWriter().write(objectMapper.writeValueAsString(ApiResponse.error(AuthException.unauthorized().getMessage())));
   }
 }
