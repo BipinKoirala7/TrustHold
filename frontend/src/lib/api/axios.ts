@@ -20,7 +20,7 @@ const NO_REFRESH_URLS = [
   "auth/oauth/register",
   "auth/forgot-password",
   "auth/reset-password",
-  "admin",
+  "admin/login", // change to your real admin login path
 ];
 
 let refreshPromise: Promise<void> | null = null;
@@ -45,19 +45,16 @@ function refreshSession(): Promise<void> {
 export function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error;
 
+  // Not an HTTP error (e.g. a bug in our own code)
   if (!axios.isAxiosError<ApiErrorResponse>(error)) {
-    return new ApiError(
-      "Something went wrong. Please try again later.",
-      0,
-      "INTERNAL_SERVER_ERROR",
-    );
+    return new ApiError("Something went wrong. Please try again later.", 0);
   }
 
+  // Request got no response: offline, CORS, timeout, server down
   if (!error.response) {
     return new ApiError(
       "Network error. Please check your connection and try again.",
       0,
-      "NETWORK_ERROR",
     );
   }
 
@@ -65,7 +62,6 @@ export function toApiError(error: unknown): ApiError {
   return new ApiError(
     data?.error?.message ?? "Something went wrong. Please try again.",
     status,
-    data?.error?.code,
   );
 }
 
@@ -86,9 +82,9 @@ api.interceptors.response.use(
       original._retry = true;
       try {
         await refreshSession();
-      } catch (refreshError) {
-        // Refresh failed -> session is really gone
-        // do Nothing;
+      } catch {
+        // Refresh failed, so the session is gone: don't retry
+        throw apiError;
       }
       return api(original); // retry; its own failure goes through this interceptor again
     }

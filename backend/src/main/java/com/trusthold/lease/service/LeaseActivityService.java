@@ -7,7 +7,6 @@ import com.trusthold.lease.model.Lease;
 import com.trusthold.lease.model.LeaseActivity;
 import com.trusthold.lease.repository.LeaseActivityRepository;
 import com.trusthold.shared.Guard;
-import com.trusthold.shared.exception.AppException;
 import com.trusthold.shared.exception.AuthException;
 import com.trusthold.shared.exception.LeaseException;
 import com.trusthold.user.model.User;
@@ -38,7 +37,6 @@ public class LeaseActivityService {
   private final LeaseActivityRepository leaseActivityRepository;
   private final LeaseActivityMapper leaseActivityMapper;
   private final LeaseLookup leaseLookup;
-  private final LeaseService leaseService;
   private final UserLookup userLookup;
 
   /**
@@ -77,7 +75,7 @@ public class LeaseActivityService {
     Guard.requireNotNull(authUser, AuthException.unauthorized());
     log.debug("Getting recent activity for user={}", authUser.id());
 
-    List<Lease> leases = leaseService.getLeasesByUserType(authUser);
+    List<Lease> leases = leaseLookup.getLeasesByUserType(authUser);
 
     List<LeaseActivity> activities = leaseActivityRepository.findTop5ByLeaseIdInOrderByCreatedAtDesc(leases.stream().map(Lease::getId).collect(Collectors.toList()));
     Map<UUID, User> actors = userLookup

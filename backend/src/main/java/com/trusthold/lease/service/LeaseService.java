@@ -20,7 +20,6 @@ import com.trusthold.user.model.Role;
 import com.trusthold.user.model.User;
 import com.trusthold.user.service.UserLookup;
 import com.trusthold.user.service.UserMapper;
-import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -99,7 +98,7 @@ public class LeaseService {
     Guard.requireNotNull(authUser, AuthException.unauthorized());
     log.info("Getting leases for user={}", authUser.id());
 
-    List<Lease> leases = getLeasesByUserType(authUser);
+    List<Lease> leases = leaseLookup.getLeasesByUserType(authUser);
     return leases
         .stream()
         .map(lease -> {
@@ -118,10 +117,10 @@ public class LeaseService {
   public LeaseDetailDto getLeaseById(AuthUser authUser, UUID leaseId) {
     Guard.requireNotNull(authUser, AuthException.unauthorized());
     log.info("Getting lease details for user={} and lease={}", authUser.id(), leaseId);
-
-    // Todo: Check if the user is authorized to view this lease (either landlord or tenant)
-    // Todo: If the user is not the owner or member of the lease, throw an exception (e.g., AppException with appropriate error code)
-    Lease lease = leaseLookup.findLeaseById(leaseId).orElseThrow(LeaseException::notFound);
+    
+    Lease lease = authUser.isLandlord() ?
+        leaseLookup.findLeaseByIdAndLandlordId(leaseId, authUser.id()).orElseThrow(LeaseException::notLeaseOwner) :
+        leaseLookup.findLeaseByIdAndTenantId(leaseId, authUser.id()).orElseThrow(LeaseException::notLeaseOwner);
     Property property = propertyService.getPropertyById(lease.getPropertyId());
     User landlord = userLookup.getById(lease.getLandlordId());
     User tenant = Objects.isNull(lease.getTenantId()) ? null : userLookup.getById(lease.getTenantId());
@@ -134,20 +133,6 @@ public class LeaseService {
         tenant == null ? null : userMapper.userToUserSummaryDto(tenant),
         resolveNextAction(lease, authUser.id())
     );
-  }
-
-  public List<Lease> getLeasesByUserType(AuthUser authUser){
-    if(authUser.isLandlord()){
-      return leaseRepository.findAllByLandlordId(authUser.id());
-    } else {
-      return leaseRepository.findAllByTenantId(authUser.id());
-    }
-  }
-
-  @PreAuthorize("hasRole('TENANT')")
-  public void addTenantToLease(@NotNull UUID leaseId, @NotNull UUID tenantId) {
-    log.info("Adding tenant={} to lease={}", tenantId, leaseId);
-    leaseRepository.updateTenantId(leaseId, tenantId);
   }
 
   public NextAction resolveNextAction(Lease lease, UUID viewerId) {

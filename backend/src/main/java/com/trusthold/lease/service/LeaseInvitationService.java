@@ -14,7 +14,6 @@ import com.trusthold.mail.events.LeaseJoinedEvent;
 import com.trusthold.property.model.Property;
 import com.trusthold.property.service.PropertyService;
 import com.trusthold.shared.Guard;
-import com.trusthold.shared.exception.AppException;
 import com.trusthold.shared.exception.AuthException;
 import com.trusthold.shared.exception.LeaseException;
 import com.trusthold.shared.service.TokenService;
@@ -47,13 +46,12 @@ public class LeaseInvitationService {
   private final EmailService emailService;
   private final UserLookup userLookup;
   private final LeaseLookup leaseLookup;
-  private final LeaseService leaseService;
+  private final LeaseTenancyManager leaseTenancyManager;
 
   @Transactional
   public void inviteTenant(@NotBlank String landlordName, @NotNull Property property, @NotNull Lease lease, @NotBlank @Email String tenantEmail){
     log.info("Lease Invitation Request for lease={}", lease.getId());
     String rawToken = createLeaseInvitationToken(lease.getId(), tenantEmail);
-    log.info("RAW TOKEN=[{}]", rawToken);
 
     LeaseInvitationDto dto = new LeaseInvitationDto(
         landlordName,
@@ -85,11 +83,6 @@ public class LeaseInvitationService {
     return rawToken;
   }
 
-  private void deleteStaleInvitationTokens(UUID leaseId){
-    log.info("Deleting stale invitation tokens for lease {}", leaseId);
-    leaseInvitationTokenRepository.deleteByLeaseId(leaseId);
-  }
-
   @Transactional
   public void acceptInvitation(AuthUser authUser, AcceptLeaseInvitationDto acceptLeaseInvitationDto) {
     Guard.requireNotNull(authUser, AuthException.unauthorized());
@@ -115,7 +108,7 @@ public class LeaseInvitationService {
       throw LeaseException.invitationEmailMismatch();
     }
 
-    leaseService.addTenantToLease(token.getLeaseId(), tenant.getId());
+    leaseTenancyManager.addTenantToLease(token.getLeaseId(), tenant.getId());
     deleteStaleInvitationTokens(token.getLeaseId());
     eventPublisher.publishEvent(new LeaseJoinedEvent(
         landlord.getEmail(),
@@ -132,5 +125,10 @@ public class LeaseInvitationService {
         Activity.TENANT_JOINED,
         "joined the lease for property " + property.getName()
     ));
+  }
+
+  private void deleteStaleInvitationTokens(UUID leaseId){
+    log.info("Deleting stale invitation tokens for lease {}", leaseId);
+    leaseInvitationTokenRepository.deleteByLeaseId(leaseId);
   }
 }

@@ -21,11 +21,7 @@ export function useLogin(returnTo?: string) {
         staleTime: 0,
       });
       if (!user)
-        throw new ApiError(
-          "Signed in, but could not load your account.",
-          500,
-          "AUTH_INTERNAL_SERVER_ERROR",
-        );
+        throw new ApiError("Signed in, but could not load your account.", 500);
       return user;
     },
     onSuccess: (user) => {

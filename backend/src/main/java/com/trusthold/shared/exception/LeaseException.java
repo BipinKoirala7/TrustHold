@@ -8,6 +8,10 @@ public class LeaseException extends AppException {
     super(status, message);
   }
 
+  public static LeaseException notLeaseOwner() {
+    return new LeaseException(HttpStatus.FORBIDDEN, "You are not the owner of this lease");
+  }
+  
   public static LeaseException tenantCannotCreate() {
     return new LeaseException(HttpStatus.UNAUTHORIZED, "Tenants are not allowed to create leases");
   }
