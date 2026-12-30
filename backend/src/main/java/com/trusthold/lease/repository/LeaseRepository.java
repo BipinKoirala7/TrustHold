@@ -18,6 +18,9 @@ public interface LeaseRepository extends JpaRepository<Lease, UUID> {
   List<Lease> findAllByLandlordId(UUID landlordId);
   List<Lease> findAllByTenantId(UUID tenantId);
 
+  boolean existsByIdAndLandlordId(UUID leaseId, UUID landlordId);
+  boolean existsByIdAndTenantId(UUID leaseId, UUID tenantId);
+
   boolean existsByPropertyId(UUID propertyId);
 
   @Modifying(clearAutomatically = true)

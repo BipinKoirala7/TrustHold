@@ -48,6 +48,14 @@ public class LeaseLookup {
   public boolean exists(@NotNull UUID leaseId){
     return leaseRepository.existsById(leaseId);
   }
+  
+  public boolean exists(@NotNull UUID leaseId, AuthUser authUser){
+    if(authUser.isLandlord()){
+      return leaseRepository.existsByIdAndLandlordId(leaseId, authUser.id());
+    } else {
+      return leaseRepository.existsByIdAndTenantId(leaseId, authUser.id());
+    }
+  }
 
   public boolean doesLeaseExistForProperty(@NotNull UUID propertyId) {
     return leaseRepository.existsByPropertyId(propertyId);

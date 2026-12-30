@@ -55,7 +55,7 @@ public class LeaseActivityService {
   public List<LeaseActivityDto> getLeaseActivity(AuthUser authUser, @NotNull UUID leaseId){
     log.debug("Getting lease activity for lease={}", leaseId);
 
-    if(!leaseLookup.exists(leaseId)){
+    if(!leaseLookup.exists(leaseId, authUser)){
       log.warn("Lease with id={} does not exist", leaseId);
       throw LeaseException.notFound();
     }
@@ -76,6 +76,10 @@ public class LeaseActivityService {
     log.debug("Getting recent activity for user={}", authUser.id());
 
     List<Lease> leases = leaseLookup.getLeasesByUserType(authUser);
+
+    if (leases.isEmpty()) {
+      return List.of();
+    }
 
     List<LeaseActivity> activities = leaseActivityRepository.findTop5ByLeaseIdInOrderByCreatedAtDesc(leases.stream().map(Lease::getId).collect(Collectors.toList()));
     Map<UUID, User> actors = userLookup
