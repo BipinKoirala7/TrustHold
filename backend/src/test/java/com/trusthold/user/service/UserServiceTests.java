@@ -166,6 +166,32 @@ public class UserServiceTests {
   }
 
   @Nested
+  class UpdateUserPasswordTests {
+
+    @Test
+    void shouldUpdatePasswordAndSaveUser() {
+      userService.updateUserPassword(sampleUser, "encoded-password");
+
+      assertThat(sampleUser.getPassword()).isEqualTo("encoded-password");
+      verify(userRepository).save(sampleUser);
+    }
+  }
+
+  @Nested
+  class GetUserByIdTests {
+
+    @Test
+    void shouldReturnEmptyOptional_whenUserDoesNotExist() {
+      when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+      assertThatThrownBy(() -> userService.getById(userId))
+          .isInstanceOf(AppException.class)
+          .hasFieldOrPropertyWithValue("status", UserException.notFound().getStatus())
+          .hasMessage(UserException.notFound().getMessage());
+    }
+  }
+  
+  @Nested
   class GetUserByEmailTests {
 
     @Test
@@ -176,18 +202,6 @@ public class UserServiceTests {
           .isInstanceOf(AppException.class)
           .hasFieldOrPropertyWithValue("status", UserException.notFound().getStatus())
           .hasMessage(UserException.notFound().getMessage());
-    }
-  }
-
-  @Nested
-  class UpdateUserPasswordTests {
-
-    @Test
-    void shouldUpdatePasswordAndSaveUser() {
-      userService.updateUserPassword(sampleUser, "encoded-password");
-
-      assertThat(sampleUser.getPassword()).isEqualTo("encoded-password");
-      verify(userRepository).save(sampleUser);
     }
   }
 }
