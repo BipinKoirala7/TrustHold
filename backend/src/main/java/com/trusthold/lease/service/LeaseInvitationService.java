@@ -61,7 +61,7 @@ public class LeaseInvitationService {
         LEASE_INVITATION_EXPIRY);
     try{
       emailService.sendLeaseInvitationEmail(tenantEmail, dto, rawToken);
-    } catch (ResendException e){
+    } catch (ResendException | IllegalArgumentException e){
       log.error("Failed to send lease invitation email to tenant={} for lease={}", tenantEmail, lease.getId(), e);
       throw LeaseException.invitationFailed();
     }
