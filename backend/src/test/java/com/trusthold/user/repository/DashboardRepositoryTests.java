@@ -98,7 +98,7 @@ public class DashboardRepositoryTests {
   private LandlordDashboardSummaryDto summaryFor(UUID userId) {
     em.flush();
     em.clear();
-    return dashboardRepository.getLeaseSummary(userId, MONTH_START, MONTH_END);
+    return dashboardRepository.getLandlordDashboardStatsSummary(userId, MONTH_START, MONTH_END);
   }
 
   // ------------------------------------------------------------------ tests

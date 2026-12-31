@@ -24,7 +24,7 @@ public interface DashboardRepository extends Repository<Lease, UUID> {
       COUNT(*) FILTER (WHERE l.status = 'PENDING_MOVE_IN')                              AS awaitingPayment,
       COALESCE(SUM(l.deposit_amount) FILTER (WHERE l.status = 'PENDING_MOVE_IN'), 0)    AS pendingAmount,
       (SELECT COUNT(*)
-         FROM settlement_proposals sp
+         FROM proposals sp
          JOIN leases pl ON pl.id = sp.lease_id
         WHERE sp.status = 'PENDING'
           AND sp.proposed_by <> :userId
@@ -34,7 +34,7 @@ public interface DashboardRepository extends Repository<Lease, UUID> {
     LEFT JOIN settlements s ON s.lease_id = l.id
     WHERE l.landlord_id = :userId OR l.tenant_id = :userId
     """, nativeQuery = true)
-  LandlordDashboardSummaryDto getLeaseSummary(
+  LandlordDashboardSummaryDto getLandlordDashboardStatsSummary(
       @Param("userId") UUID userId,
       @Param("monthStart") Instant monthStart,
       @Param("monthEnd") Instant monthEnd);

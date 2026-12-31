@@ -79,7 +79,7 @@ public class PasswordResetTokenServiceServiceTests {
   class ForgotPasswordTests {
 
     @Test
-    void shouldThrowUserNotFound_whenUserEmailDoesNotExist() {
+    void shouldThrowUserNotFound_whenUserWithEmailDoesNotExist() {
       // Arrange
       when(userService.findByEmail(forgotPasswordDto.email())).thenReturn(Optional.empty());
 

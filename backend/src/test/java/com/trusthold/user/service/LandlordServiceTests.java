@@ -56,7 +56,7 @@ class LandlordServiceTests {
   }
 
   private void stubRepository() {
-    when(dashboardRepository.getLeaseSummary(eq(landlordId), any(Instant.class), any(Instant.class)))
+    when(dashboardRepository.getLandlordDashboardStatsSummary(eq(landlordId), any(Instant.class), any(Instant.class)))
         .thenReturn(summary);
   }
 
@@ -82,7 +82,7 @@ class LandlordServiceTests {
 
     landlordService.getLandlordDashboardStatsSummary(authUser);
 
-    verify(dashboardRepository).getLeaseSummary(eq(landlordId), any(Instant.class), any(Instant.class));
+    verify(dashboardRepository).getLandlordDashboardStatsSummary(eq(landlordId), any(Instant.class), any(Instant.class));
     verifyNoMoreInteractions(dashboardRepository);
   }
 
@@ -97,7 +97,7 @@ class LandlordServiceTests {
 
     ArgumentCaptor<Instant> startCaptor = ArgumentCaptor.forClass(Instant.class);
     ArgumentCaptor<Instant> endCaptor = ArgumentCaptor.forClass(Instant.class);
-    verify(dashboardRepository).getLeaseSummary(eq(landlordId), startCaptor.capture(), endCaptor.capture());
+    verify(dashboardRepository).getLandlordDashboardStatsSummary(eq(landlordId), startCaptor.capture(), endCaptor.capture());
 
     YearMonth used = before.equals(after)
         ? before
@@ -116,7 +116,7 @@ class LandlordServiceTests {
     landlordService.getLandlordDashboardStatsSummary(authUser);
 
     ArgumentCaptor<Instant> startCaptor = ArgumentCaptor.forClass(Instant.class);
-    verify(dashboardRepository).getLeaseSummary(eq(landlordId), startCaptor.capture(), any(Instant.class));
+    verify(dashboardRepository).getLandlordDashboardStatsSummary(eq(landlordId), startCaptor.capture(), any(Instant.class));
 
     var start = startCaptor.getValue().atZone(KATHMANDU);
     assertThat(start.getDayOfMonth()).isEqualTo(1);
@@ -131,7 +131,7 @@ class LandlordServiceTests {
 
     ArgumentCaptor<Instant> startCaptor = ArgumentCaptor.forClass(Instant.class);
     ArgumentCaptor<Instant> endCaptor = ArgumentCaptor.forClass(Instant.class);
-    verify(dashboardRepository).getLeaseSummary(eq(landlordId), startCaptor.capture(), endCaptor.capture());
+    verify(dashboardRepository).getLandlordDashboardStatsSummary(eq(landlordId), startCaptor.capture(), endCaptor.capture());
 
     assertThat(startCaptor.getValue()).isBefore(endCaptor.getValue());
   }

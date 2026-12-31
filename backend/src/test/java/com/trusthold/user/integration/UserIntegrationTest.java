@@ -16,13 +16,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import java.util.Map;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class UserIntegrationTest extends IntegrationTestSupport {
 
   private final String username = "bipin123";
   private final String email = "bipin@example.com";
-  private final String password = "Password123!";
 
   @Autowired
   private UserRepository userRepository;
@@ -34,7 +35,8 @@ public class UserIntegrationTest extends IntegrationTestSupport {
     String firstName = "Bipin";
     String lastName = "Koirala";
     String phone = "+1234567890";
-
+    String password = "Password123!";
+    
     validRegisterUserDto = new RegisterUserDto(firstName, lastName, username, email, password, phone, RegistrationRole.TENANT);
     validLoginUserDto = new LoginUserDto(email, password);
 
@@ -57,9 +59,21 @@ public class UserIntegrationTest extends IntegrationTestSupport {
 
       assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
       assertThat(response.getBody()).isNotNull();
-//      assertThat(response.getBody().data()).isNotNull();
+      assertThat(response.getBody().data()).isNotNull();
       assertThat(response.getBody().data().username()).isEqualTo(username);
       assertThat(response.getBody().data().email()).isEqualTo(email);
+    }
+
+    @Test
+    void shouldNotExposePassword() {
+      ResponseEntity<ApiResponse<Object>> response = get(GET_AUTHENTICATED_USER, getAuthenticatedHeaders(), Object.class);
+
+      assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+      Map<String, Object> data = (Map<String, Object>) response.getBody().data();
+      assertThat(data)
+          .containsKey("email")
+          .doesNotContainKey("password");
     }
 
     @Test

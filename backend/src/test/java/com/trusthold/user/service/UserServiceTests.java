@@ -118,6 +118,18 @@ public class UserServiceTests {
     }
 
     @Test
+    void shouldThrowNotFound_whenUserDoesNotExist() {
+      UpdateUserDto dto = new UpdateUserDto("John", "Doe", "john_doe", "+1234567890");
+      when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+      assertThatThrownBy(() -> userService.updateUser(sampleAuthUser, dto))
+          .isInstanceOf(AppException.class)
+          .hasMessage(AuthException.unauthorized().getMessage());
+
+      verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
     void shouldPropagateError_whenUserSaveFails() {
       // Arrange
       UpdateUserDto updateUserDto = new UpdateUserDto("John", "Doe", "john_doe", "+1234567890");

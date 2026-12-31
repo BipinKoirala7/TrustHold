@@ -2,7 +2,6 @@ package com.trusthold.auth.service;
 
 import com.trusthold.config.JwtConfig;
 import com.trusthold.user.model.User;
-import com.trusthold.user.service.UserService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -45,7 +44,6 @@ import static com.trusthold.config.JwtConfig.*;
 public class JwtService {
 
   private final JwtConfig jwtConfig;
-  private final UserService userService;
 
   /**
   * Builds HMAC key from the configured application signature.

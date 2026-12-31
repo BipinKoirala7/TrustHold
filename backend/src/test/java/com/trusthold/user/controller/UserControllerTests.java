@@ -1,9 +1,8 @@
 package com.trusthold.user.controller;
 
-import com.trusthold.shared.exception.UserException;
-import com.trusthold.shared.controller.ControllerTestSupport;
-import com.trusthold.shared.exception.AppException;
 import com.trusthold.lease.service.LeaseActivityService;
+import com.trusthold.shared.controller.ControllerTestSupport;
+import com.trusthold.shared.exception.UserException;
 import com.trusthold.user.dtos.UpdateUserDto;
 import com.trusthold.user.service.UserService;
 import org.junit.jupiter.api.Nested;
@@ -16,7 +15,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -103,6 +103,20 @@ public class UserControllerTests extends ControllerTestSupport {
               .content(objectMapper.writeValueAsString(updateUserDto)))
           .andExpect(status().isNotFound())
           .andExpect(jsonPath("$.error.message").value(UserException.notFound().getMessage()));
+    }
+  }
+  
+  @Nested
+  class GetRecentActivityTests {
+
+    private final String GET_RECENT_ACTIVITY_ENDPOINT = "/user/recent-activity";
+    
+    @Test
+    void shouldReturnOk_whenGetRecentActivityIsSuccessful() throws Exception {
+      mockMvc.perform(get(GET_RECENT_ACTIVITY_ENDPOINT))
+          .andExpect(status().isOk());
+
+      verify(leaseActivityService).getRecentActivity(any());
     }
   }
 }

@@ -2,9 +2,8 @@ package com.trusthold.user.controller;
 
 import com.trusthold.auth.model.AuthUser;
 import com.trusthold.lease.service.LeaseActivityService;
-import com.trusthold.shared.exception.UserException;
 import com.trusthold.shared.controller.ControllerTestSupport;
-import com.trusthold.shared.exception.AppException;
+import com.trusthold.shared.exception.UserException;
 import com.trusthold.user.dtos.LandlordDashboardSummaryDto;
 import com.trusthold.user.model.Role;
 import com.trusthold.user.service.LandlordService;
@@ -62,7 +61,15 @@ public class LandlordControllerTest extends ControllerTestSupport {
     @Test
     void shouldReturnOkWithWrappedSummary_whenRequestIsSuccessful() throws Exception {
       when(landlordService.getLandlordDashboardStatsSummary(authUser)).thenReturn(
-          new LandlordDashboardSummaryDto(3L, 1L, new BigDecimal("1500.50"), 2L, 1L, new BigDecimal("300.00"), 4L));
+          new LandlordDashboardSummaryDto(
+              3L, 
+              1L, 
+              new BigDecimal("1500.50"), 
+              2L, 
+              1L, 
+              new BigDecimal("300.00"), 
+              4L)
+      );
 
       mockMvc.perform(get(STATS_ENDPOINT))
           .andExpect(status().isOk())
@@ -79,7 +86,14 @@ public class LandlordControllerTest extends ControllerTestSupport {
     @Test
     void shouldPassAuthenticatedUserToService() throws Exception {
       when(landlordService.getLandlordDashboardStatsSummary(authUser)).thenReturn(
-          new LandlordDashboardSummaryDto(0L, 0L, BigDecimal.ZERO, 0L, 0L, BigDecimal.ZERO, 0L));
+          new LandlordDashboardSummaryDto(
+              0L, 
+              0L, 
+              BigDecimal.ZERO, 
+              0L, 
+              0L, 
+              BigDecimal.ZERO, 
+              0L));
 
       mockMvc.perform(get(STATS_ENDPOINT)).andExpect(status().isOk());
 

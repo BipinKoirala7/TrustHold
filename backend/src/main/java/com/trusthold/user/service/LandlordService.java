@@ -3,7 +3,6 @@ package com.trusthold.user.service;
 import com.trusthold.auth.model.AuthUser;
 import com.trusthold.shared.exception.AuthException;
 import com.trusthold.shared.Guard;
-import com.trusthold.shared.exception.AppException;
 import com.trusthold.user.dtos.LandlordDashboardSummaryDto;
 import com.trusthold.user.repository.DashboardRepository;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +33,6 @@ public class LandlordService {
     Instant startOfMonth = yearMonth.atDay(1).atStartOfDay(zoneId).toInstant();
     Instant endOfMonth = yearMonth.atEndOfMonth().atStartOfDay(zoneId).toInstant();
 
-    return dashboardRepository.getLeaseSummary(authUser.id(), startOfMonth, endOfMonth);
+    return dashboardRepository.getLandlordDashboardStatsSummary(authUser.id(), startOfMonth, endOfMonth);
   }
 }

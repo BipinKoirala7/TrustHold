@@ -83,7 +83,7 @@ public class UserService {
     Guard.requireNotNull(authUser, AuthException.invalidToken());
     log.debug("Updating user for user: userId={}", authUser.id());
 
-    User user = getById(authUser.id());
+    User user = findById(authUser.id()).orElseThrow(AuthException::invalidToken);
 
     userMapper.updateUserFromDto(updateUserDto, user);
     userRepository.save(user);
