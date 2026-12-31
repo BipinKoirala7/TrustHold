@@ -10,7 +10,6 @@ import com.trusthold.shared.exception.AuthException;
 import com.trusthold.shared.exception.UserException;
 import com.trusthold.shared.service.TokenService;
 import com.trusthold.user.model.User;
-import com.trusthold.user.service.UserLookup;
 import com.trusthold.user.service.UserService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotNull;
@@ -32,7 +31,6 @@ import java.util.UUID;
 public class PasswordResetTokenService {
   private final PasswordResetTokenRepository passwordResetTokenRepository;
   private final PasswordEncoder passwordEncoder;
-  private final UserLookup userLookup;
   private final UserService userService;
   private final ActiveRefreshTokenService activeRefreshTokenService;
   private final CookieService cookieService;
@@ -43,7 +41,7 @@ public class PasswordResetTokenService {
   @Transactional
   public void forgotPassword(@NotNull ForgotPasswordDto forgotPasswordDto){
     log.debug("Forgot Password request");
-    userLookup
+    userService
         .findByEmail(forgotPasswordDto.email())
         .ifPresentOrElse(user -> {
           log.info("Password reset requested for userId={}", user.getId());
@@ -88,7 +86,7 @@ public class PasswordResetTokenService {
       throw AuthException.expiredPasswordResetToken();
     }
 
-    User user = userLookup.getById(passwordResetToken.getUserId());
+    User user = userService.getById(passwordResetToken.getUserId());
     String newPasswordHash = passwordEncoder.encode(resetPasswordDto.newPassword());
 
     userService.updateUserPassword(user, newPasswordHash);

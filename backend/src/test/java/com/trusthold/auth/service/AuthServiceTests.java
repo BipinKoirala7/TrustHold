@@ -11,7 +11,6 @@ import com.trusthold.shared.exception.AuthException;
 import com.trusthold.user.model.AuthProvider;
 import com.trusthold.user.model.Role;
 import com.trusthold.user.model.User;
-import com.trusthold.user.service.UserLookup;
 import com.trusthold.user.service.UserMapper;
 import com.trusthold.user.service.UserService;
 import io.jsonwebtoken.ExpiredJwtException;
@@ -44,9 +43,6 @@ public class AuthServiceTests {
 
   @Mock
   private UserMapper userMapper;
-
-  @Mock
-  private UserLookup userLookup;
 
   @Mock
   private UserService userService;
@@ -110,14 +106,14 @@ public class AuthServiceTests {
     @Test
     void shouldThrowUsernameAlreadyExists_whenUsernameIsTaken() {
       // Arrange
-      when(userLookup.existsByUsername(registerUserDto.username())).thenReturn(true);
+      when(userService.existsByUsername(registerUserDto.username())).thenReturn(true);
 
       // Act & Assert
       AppException ex = assertThrows(AppException.class, () -> underTest.registerLocalUser(registerUserDto));
       assertThat(ex.getStatus()).isEqualTo(AuthException.usernameAlreadyExists().getStatus());
       assertThat(ex.getMessage()).isEqualTo(AuthException.usernameAlreadyExists().getMessage());
-      verify(userLookup).existsByUsername(registerUserDto.username());
-      verify(userLookup, never()).existsByEmail(registerUserDto.email());
+      verify(userService).existsByUsername(registerUserDto.username());
+      verify(userService, never()).existsByEmail(registerUserDto.email());
       verify(userMapper, never()).createUserDtoToUser(registerUserDto);
       verify(passwordEncoder, never()).encode(registerUserDto.password());
       verify(userService, never()).createUser(any(User.class));
@@ -126,15 +122,15 @@ public class AuthServiceTests {
     @Test
     void shouldThrowEmailAlreadyExists_whenEmailIsTaken() {
       // Arrange
-      when(userLookup.existsByUsername(registerUserDto.username())).thenReturn(false);
-      when(userLookup.existsByEmail(registerUserDto.email())).thenReturn(true);
+      when(userService.existsByUsername(registerUserDto.username())).thenReturn(false);
+      when(userService.existsByEmail(registerUserDto.email())).thenReturn(true);
 
       // Act & Assert
       AppException ex = assertThrows(AppException.class, () -> underTest.registerLocalUser(registerUserDto));
       assertThat(ex.getStatus()).isEqualTo(AuthException.emailAlreadyExists().getStatus());
       assertThat(ex.getMessage()).isEqualTo(AuthException.emailAlreadyExists().getMessage());
-      verify(userLookup).existsByUsername(registerUserDto.username());
-      verify(userLookup).existsByEmail(registerUserDto.email());
+      verify(userService).existsByUsername(registerUserDto.username());
+      verify(userService).existsByEmail(registerUserDto.email());
       verify(userMapper, never()).createUserDtoToUser(registerUserDto);
       verify(passwordEncoder, never()).encode(registerUserDto.password());
       verify(userService, never()).createUser(any(User.class));
@@ -144,8 +140,8 @@ public class AuthServiceTests {
     void shouldSaveUserWithEncodedPassword_whenRegistrationIsValid() {
       // Arrange
       String encodedPassword = "encodedPassword";
-      when(userLookup.existsByUsername(registerUserDto.username())).thenReturn(false);
-      when(userLookup.existsByEmail(registerUserDto.email())).thenReturn(false);
+      when(userService.existsByUsername(registerUserDto.username())).thenReturn(false);
+      when(userService.existsByEmail(registerUserDto.email())).thenReturn(false);
       when(userMapper.createUserDtoToUser(registerUserDto)).thenReturn(user);
       when(passwordEncoder.encode(registerUserDto.password())).thenReturn(encodedPassword);
       when(userService.createUser(any(User.class))).thenReturn(user);
@@ -198,14 +194,14 @@ public class AuthServiceTests {
     @Test
     void shouldThrowUsernameAlreadyExists_whenUsernameIsTaken() {
       // Arrange
-      when(userLookup.existsByUsername(registerOAuthUserDto.username())).thenReturn(true);
+      when(userService.existsByUsername(registerOAuthUserDto.username())).thenReturn(true);
 
       // Act & Assert
       AppException ex = assertThrows(AppException.class, () -> underTest.registerOAuthUser(registerOAuthUserDto));
       assertThat(ex.getStatus()).isEqualTo(AuthException.usernameAlreadyExists().getStatus());
       assertThat(ex.getMessage()).isEqualTo(AuthException.usernameAlreadyExists().getMessage());
-      verify(userLookup).existsByUsername(registerOAuthUserDto.username());
-      verify(userLookup, never()).existsByEmail(registerOAuthUserDto.email());
+      verify(userService).existsByUsername(registerOAuthUserDto.username());
+      verify(userService, never()).existsByEmail(registerOAuthUserDto.email());
       verify(userMapper, never()).createOAuthUserDtoToUser(registerOAuthUserDto);
       verify(userService, never()).createUser(any(User.class));
     }
@@ -213,15 +209,15 @@ public class AuthServiceTests {
     @Test
     void shouldThrowEmailAlreadyExists_whenEmailIsTaken() {
       // Arrange
-      when(userLookup.existsByUsername(registerOAuthUserDto.username())).thenReturn(false);
-      when(userLookup.existsByEmail(registerOAuthUserDto.email())).thenReturn(true);
+      when(userService.existsByUsername(registerOAuthUserDto.username())).thenReturn(false);
+      when(userService.existsByEmail(registerOAuthUserDto.email())).thenReturn(true);
 
       // Act & Assert
       AppException ex = assertThrows(AppException.class, () -> underTest.registerOAuthUser(registerOAuthUserDto));
       assertThat(ex.getStatus()).isEqualTo(AuthException.emailAlreadyExists().getStatus());
       assertThat(ex.getMessage()).isEqualTo(AuthException.emailAlreadyExists().getMessage());
-      verify(userLookup).existsByUsername(registerOAuthUserDto.username());
-      verify(userLookup).existsByEmail(registerOAuthUserDto.email());
+      verify(userService).existsByUsername(registerOAuthUserDto.username());
+      verify(userService).existsByEmail(registerOAuthUserDto.email());
       verify(userMapper, never()).createOAuthUserDtoToUser(registerOAuthUserDto);
       verify(userService, never()).createUser(any(User.class));
     }
@@ -229,8 +225,8 @@ public class AuthServiceTests {
     @Test
     void shouldSaveOAuthUserAndPublishEvent_whenRegistrationIsValid() {
       // Arrange
-      when(userLookup.existsByUsername(registerOAuthUserDto.username())).thenReturn(false);
-      when(userLookup.existsByEmail(registerOAuthUserDto.email())).thenReturn(false);
+      when(userService.existsByUsername(registerOAuthUserDto.username())).thenReturn(false);
+      when(userService.existsByEmail(registerOAuthUserDto.email())).thenReturn(false);
       when(userMapper.createOAuthUserDtoToUser(registerOAuthUserDto)).thenReturn(oAuthUser);
       when(userService.createUser(any(User.class))).thenReturn(oAuthUser);
 
@@ -271,13 +267,13 @@ public class AuthServiceTests {
 
     @Test
     void shouldThrowInvalidCredentials_whenUserEmailDoesNotExist() {
-      when(userLookup.findByEmail(loginUserDto.email())).thenReturn(Optional.empty());
+      when(userService.findByEmail(loginUserDto.email())).thenReturn(Optional.empty());
 
       AppException ex = assertThrows(AppException.class, () -> underTest.loginUser(loginUserDto, mockResponse));
 
       assertThat(ex.getStatus()).isEqualTo(AuthException.invalidCredentials().getStatus());
       assertThat(ex.getMessage()).isEqualTo(AuthException.invalidCredentials().getMessage());
-      verify(userLookup).findByEmail(loginUserDto.email());
+      verify(userService).findByEmail(loginUserDto.email());
       verify(passwordEncoder, never()).matches(anyString(), anyString());
       verify(jwtService, never()).generateRefreshToken(any(User.class));
       verify(jwtService, never()).generateAccessToken(any(User.class));
@@ -287,13 +283,13 @@ public class AuthServiceTests {
     void shouldThrowInvalidCredentials_whenUserAuthProviderIsGoogle() {
       // Arrange
       localUser.setAuthProvider(AuthProvider.GOOGLE);
-      when(userLookup.findByEmail(loginUserDto.email())).thenReturn(Optional.of(localUser));
+      when(userService.findByEmail(loginUserDto.email())).thenReturn(Optional.of(localUser));
 
       // Act & Assert
       AppException ex = assertThrows(AppException.class, () -> underTest.loginUser(loginUserDto, mockResponse));
       assertThat(ex.getStatus()).isEqualTo(AuthException.invalidCredentials().getStatus());
       assertThat(ex.getMessage()).isEqualTo(AuthException.invalidCredentials().getMessage());
-      verify(userLookup).findByEmail(loginUserDto.email());
+      verify(userService).findByEmail(loginUserDto.email());
       verify(jwtService, never()).generateRefreshToken(any(User.class));
       verify(jwtService, never()).generateAccessToken(any(User.class));
     }
@@ -301,7 +297,7 @@ public class AuthServiceTests {
     @Test
     void shouldThrowInvalidCredentials_whenPasswordDoesNotMatch() {
       // Arrange
-      when(userLookup.findByEmail(loginUserDto.email())).thenReturn(Optional.of(localUser));
+      when(userService.findByEmail(loginUserDto.email())).thenReturn(Optional.of(localUser));
       when(passwordEncoder.matches(loginUserDto.password(), localUser.getPassword())).thenReturn(false);
 
       // Act & Assert
@@ -321,7 +317,7 @@ public class AuthServiceTests {
       Cookie refreshCookie = new Cookie("refreshToken", refreshToken);
       Cookie accessCookie = new Cookie("accessToken", accessToken);
 
-      when(userLookup.findByEmail(loginUserDto.email())).thenReturn(Optional.of(localUser));
+      when(userService.findByEmail(loginUserDto.email())).thenReturn(Optional.of(localUser));
       when(passwordEncoder.matches(loginUserDto.password(), localUser.getPassword())).thenReturn(true);
       when(jwtService.generateRefreshToken(localUser)).thenReturn(refreshToken);
       when(jwtService.generateAccessToken(localUser)).thenReturn(accessToken);
@@ -353,7 +349,7 @@ public class AuthServiceTests {
       Cookie accessTokenCookie1 = new Cookie("accessToken", accessToken1);
       Cookie accessTokenCookie2 = new Cookie("accessToken", accessToken2);
 
-      when(userLookup.findByEmail(loginUserDto.email())).thenReturn(Optional.of(localUser));
+      when(userService.findByEmail(loginUserDto.email())).thenReturn(Optional.of(localUser));
       when(passwordEncoder.matches(loginUserDto.password(), localUser.getPassword())).thenReturn(true);
 
       when(jwtService.generateRefreshToken(localUser))
@@ -453,7 +449,7 @@ public class AuthServiceTests {
       when(cookieService.getRefreshTokenCookie(mockRequest)).thenReturn(oldRefreshToken);
       when(activeRefreshTokenService.isRefreshTokenActive(oldRefreshToken)).thenReturn(true);
       when(jwtService.validateRefreshToken(oldRefreshToken)).thenReturn(user.getId().toString());
-      when(userLookup.getById(user.getId())).thenReturn(user);
+      when(userService.getById(user.getId())).thenReturn(user);
       when(jwtService.generateRefreshToken(user)).thenReturn(newRefreshToken);
       when(jwtService.generateAccessToken(user)).thenReturn(newAccessToken);
       when(cookieService.createRefreshTokenCookie(newRefreshToken)).thenReturn(refreshCookie);

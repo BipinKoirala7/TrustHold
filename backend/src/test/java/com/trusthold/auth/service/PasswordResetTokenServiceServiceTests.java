@@ -10,7 +10,6 @@ import com.trusthold.shared.exception.AuthException;
 import com.trusthold.shared.exception.UserException;
 import com.trusthold.shared.service.TokenService;
 import com.trusthold.user.model.User;
-import com.trusthold.user.service.UserLookup;
 import com.trusthold.user.service.UserService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,9 +41,6 @@ public class PasswordResetTokenServiceServiceTests {
 
   @Mock
   private PasswordEncoder passwordEncoder;
-
-  @Mock
-  private UserLookup userLookup;
 
   @Mock
   private UserService userService;
@@ -85,13 +81,13 @@ public class PasswordResetTokenServiceServiceTests {
     @Test
     void shouldThrowUserNotFound_whenUserEmailDoesNotExist() {
       // Arrange
-      when(userLookup.findByEmail(forgotPasswordDto.email())).thenReturn(Optional.empty());
+      when(userService.findByEmail(forgotPasswordDto.email())).thenReturn(Optional.empty());
 
       // Act & Assert
       AppException ex = assertThrows(AppException.class, () -> underTest.forgotPassword(forgotPasswordDto));
       assertThat(ex.getStatus()).isEqualTo(UserException.notFound().getStatus());
       assertThat(ex.getMessage()).isEqualTo(UserException.notFound().getMessage());
-      verify(userLookup).findByEmail(forgotPasswordDto.email());
+      verify(userService).findByEmail(forgotPasswordDto.email());
       verify(passwordResetTokenRepository, never()).save(any(PasswordResetToken.class));
       verify(applicationEventPublisher, never()).publishEvent(any(PasswordResetEvent.class));
     }
@@ -99,12 +95,12 @@ public class PasswordResetTokenServiceServiceTests {
     @Test
     void shouldPropagateDBError_whenSaveThrowsDataAccessException() {
       // Arrange
-      when(userLookup.findByEmail(forgotPasswordDto.email())).thenReturn(Optional.of(user));
+      when(userService.findByEmail(forgotPasswordDto.email())).thenReturn(Optional.of(user));
       doThrow(new DataAccessException("DB error") {}).when(passwordResetTokenRepository).save(any(PasswordResetToken.class));
 
       // Act & Assert
       assertThrows(DataAccessException.class, () -> underTest.forgotPassword(forgotPasswordDto));
-      verify(userLookup).findByEmail(forgotPasswordDto.email());
+      verify(userService).findByEmail(forgotPasswordDto.email());
       verify(passwordResetTokenRepository).save(any(PasswordResetToken.class));
       verify(applicationEventPublisher, never()).publishEvent(any(PasswordResetEvent.class));
     }
@@ -112,13 +108,13 @@ public class PasswordResetTokenServiceServiceTests {
     @Test
     void shouldPublishPasswordResetEvent_whenUserExists() {
       // Arrange
-      when(userLookup.findByEmail(forgotPasswordDto.email())).thenReturn(Optional.of(user));
+      when(userService.findByEmail(forgotPasswordDto.email())).thenReturn(Optional.of(user));
 
       // Act
       underTest.forgotPassword(forgotPasswordDto);
 
       // Assert
-      verify(userLookup).findByEmail(forgotPasswordDto.email());
+      verify(userService).findByEmail(forgotPasswordDto.email());
       verify(passwordResetTokenRepository).deleteByUserId(user.getId());
       verify(passwordResetTokenRepository).save(any(PasswordResetToken.class));
       verify(applicationEventPublisher).publishEvent(passwordResetEventCaptor.capture());
@@ -133,7 +129,7 @@ public class PasswordResetTokenServiceServiceTests {
     @Test
     void shouldDeleteStaleTokens_beforeSavingNewToken() {
       // Arrange
-      when(userLookup.findByEmail(forgotPasswordDto.email())).thenReturn(Optional.of(user));
+      when(userService.findByEmail(forgotPasswordDto.email())).thenReturn(Optional.of(user));
 
       // Act
       underTest.forgotPassword(forgotPasswordDto);
@@ -146,7 +142,7 @@ public class PasswordResetTokenServiceServiceTests {
     @Test
     void shouldStoreSha256Hash_ofRawToken() {
       // Arrange
-      when(userLookup.findByEmail(forgotPasswordDto.email())).thenReturn(Optional.of(user));
+      when(userService.findByEmail(forgotPasswordDto.email())).thenReturn(Optional.of(user));
 
       // Act
       underTest.forgotPassword(forgotPasswordDto);
@@ -170,7 +166,7 @@ public class PasswordResetTokenServiceServiceTests {
     @Test
     void shouldPropagateDBError_whenSaveThrowsDataAccessException() {
       // Arrange
-      when(userLookup.findByEmail(forgotPasswordDto.email())).thenReturn(Optional.of(user));
+      when(userService.findByEmail(forgotPasswordDto.email())).thenReturn(Optional.of(user));
       doThrow(new DataAccessException("DB error") {}).when(passwordResetTokenRepository).save(any(PasswordResetToken.class));
 
       // Act & Assert
@@ -182,7 +178,7 @@ public class PasswordResetTokenServiceServiceTests {
     @Test
     void shouldSaveTokenWithCorrectProperties_whenCreatedSuccessfully() {
       // Arrange
-      when(userLookup.findByEmail(forgotPasswordDto.email())).thenReturn(Optional.of(user));
+      when(userService.findByEmail(forgotPasswordDto.email())).thenReturn(Optional.of(user));
 
       // Act
       underTest.forgotPassword(forgotPasswordDto);
@@ -249,7 +245,7 @@ public class PasswordResetTokenServiceServiceTests {
       assertThat(ex.getMessage()).isEqualTo(AuthException.expiredPasswordResetToken().getMessage());
       verify(passwordResetTokenRepository).findByTokenHash(hash);
       verify(passwordResetTokenRepository).consume(eq(hash), any(Instant.class));
-      verify(userLookup, never()).getById(any(UUID.class));
+      verify(userService, never()).getById(any(UUID.class));
     }
 
     @Test
@@ -258,7 +254,7 @@ public class PasswordResetTokenServiceServiceTests {
       String hash = TokenService.sha256Hex(resetPasswordDto.rawToken());
       when(passwordResetTokenRepository.findByTokenHash(hash)).thenReturn(Optional.of(passwordResetToken));
       when(passwordResetTokenRepository.consume(eq(hash), any(Instant.class))).thenReturn(1);
-      when(userLookup.getById(passwordResetToken.getUserId()))
+      when(userService.getById(passwordResetToken.getUserId()))
           .thenThrow(UserException.notFound());
 
       // Act & Assert
@@ -267,7 +263,7 @@ public class PasswordResetTokenServiceServiceTests {
       assertThat(ex.getMessage()).isEqualTo(UserException.notFound().getMessage());
       verify(passwordResetTokenRepository).findByTokenHash(hash);
       verify(passwordResetTokenRepository).consume(eq(hash), any(Instant.class));
-      verify(userLookup).getById(passwordResetToken.getUserId());
+      verify(userService).getById(passwordResetToken.getUserId());
     }
 
     @Test
@@ -278,7 +274,7 @@ public class PasswordResetTokenServiceServiceTests {
 
       when(passwordResetTokenRepository.findByTokenHash(hash)).thenReturn(Optional.of(passwordResetToken));
       when(passwordResetTokenRepository.consume(eq(hash), any(Instant.class))).thenReturn(1);
-      when(userLookup.getById(passwordResetToken.getUserId())).thenReturn(user);
+      when(userService.getById(passwordResetToken.getUserId())).thenReturn(user);
       when(passwordEncoder.encode(resetPasswordDto.newPassword())).thenReturn(newEncodedPassword);
 
       // Act
@@ -287,7 +283,7 @@ public class PasswordResetTokenServiceServiceTests {
       // Assert
       verify(passwordResetTokenRepository).findByTokenHash(hash);
       verify(passwordResetTokenRepository).consume(eq(hash), any(Instant.class));
-      verify(userLookup).getById(passwordResetToken.getUserId());
+      verify(userService).getById(passwordResetToken.getUserId());
       verify(passwordEncoder).encode(resetPasswordDto.newPassword());
       verify(userService).updateUserPassword(user, newEncodedPassword);
       verify(passwordResetTokenRepository).deleteByUserId(user.getId());
@@ -304,7 +300,7 @@ public class PasswordResetTokenServiceServiceTests {
 
       when(passwordResetTokenRepository.findByTokenHash(hash)).thenReturn(Optional.of(passwordResetToken));
       when(passwordResetTokenRepository.consume(eq(hash), any(Instant.class))).thenReturn(1);
-      when(userLookup.getById(passwordResetToken.getUserId())).thenReturn(user);
+      when(userService.getById(passwordResetToken.getUserId())).thenReturn(user);
       when(passwordEncoder.encode(resetPasswordDto.newPassword())).thenReturn(newEncodedPassword);
 
       // Act
@@ -327,7 +323,7 @@ public class PasswordResetTokenServiceServiceTests {
       assertThat(ex.getMessage()).isEqualTo(AuthException.expiredPasswordResetToken().getMessage());
       verify(passwordResetTokenRepository).findByTokenHash(hash);
       verify(passwordResetTokenRepository).consume(eq(hash), any(Instant.class));
-      verify(userLookup, never()).getById(any(UUID.class));
+      verify(userService, never()).getById(any(UUID.class));
       verify(userService, never()).updateUserPassword(any(User.class), anyString());
     }
 
@@ -339,7 +335,7 @@ public class PasswordResetTokenServiceServiceTests {
 
       when(passwordResetTokenRepository.findByTokenHash(hash)).thenReturn(Optional.of(passwordResetToken));
       when(passwordResetTokenRepository.consume(eq(hash), any(Instant.class))).thenReturn(1);
-      when(userLookup.getById(passwordResetToken.getUserId())).thenReturn(user);
+      when(userService.getById(passwordResetToken.getUserId())).thenReturn(user);
       when(passwordEncoder.encode(resetPasswordDto.newPassword())).thenReturn(newEncodedPassword);
 
       // Act
@@ -357,7 +353,7 @@ public class PasswordResetTokenServiceServiceTests {
 
       when(passwordResetTokenRepository.findByTokenHash(hash)).thenReturn(Optional.of(passwordResetToken));
       when(passwordResetTokenRepository.consume(eq(hash), any(Instant.class))).thenReturn(1);
-      when(userLookup.getById(passwordResetToken.getUserId())).thenReturn(user);
+      when(userService.getById(passwordResetToken.getUserId())).thenReturn(user);
       when(passwordEncoder.encode(resetPasswordDto.newPassword())).thenReturn(newEncodedPassword);
       doThrow(new DataAccessException("DB error") {}).when(userService)
           .updateUserPassword(any(User.class), anyString());

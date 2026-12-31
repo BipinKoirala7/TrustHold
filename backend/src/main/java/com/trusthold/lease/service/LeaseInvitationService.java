@@ -18,7 +18,7 @@ import com.trusthold.shared.exception.AuthException;
 import com.trusthold.shared.exception.LeaseException;
 import com.trusthold.shared.service.TokenService;
 import com.trusthold.user.model.User;
-import com.trusthold.user.service.UserLookup;
+import com.trusthold.user.service.UserService;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -44,9 +44,9 @@ public class LeaseInvitationService {
   private final ApplicationEventPublisher eventPublisher;
   private final PropertyService propertyService;
   private final EmailService emailService;
-  private final UserLookup userLookup;
   private final LeaseLookup leaseLookup;
   private final LeaseTenancyManager leaseTenancyManager;
+  private final UserService userService;
 
   @Transactional
   public void inviteTenant(@NotBlank String landlordName, @NotNull Property property, @NotNull Lease lease, @NotBlank @Email String tenantEmail){
@@ -93,11 +93,11 @@ public class LeaseInvitationService {
 
     log.info("Accepting lease invitation for lease={} for tenant={}", token.getLeaseId(), token.getTenantEmail());
 
-    User tenant = userLookup.findById(authUser.id())
+    User tenant = userService.findById(authUser.id())
         .orElseThrow(AuthException::unauthorized);
 
     Lease lease = leaseLookup.getLeaseById(token.getLeaseId());
-    User landlord = userLookup.getById(lease.getLandlordId());
+    User landlord = userService.getById(lease.getLandlordId());
     Property property = propertyService.getPropertyById(lease.getPropertyId());
 
     String landlordFullName = landlord.getFirstName() + " " + landlord.getLastName();

@@ -31,8 +31,6 @@ public class UserServiceTests {
 
   private UserService userService;
 
-  private UserLookup userLookup;
-
   @Mock
   private UserRepository userRepository;
 
@@ -56,8 +54,7 @@ public class UserServiceTests {
     sampleUser.setRole(Role.TENANT);
 
     sampleAuthUser = new AuthUser(userId, "dummy-token", Role.TENANT);
-    userLookup = new UserLookup(userRepository);
-    userService = new UserService(userRepository, userLookup, userMapper);
+    userService = new UserService(userRepository, userMapper);
   }
 
   @Nested
@@ -175,7 +172,7 @@ public class UserServiceTests {
     void shouldThrowUserNotFound_whenEmailDoesNotExist() {
       when(userRepository.findByEmail("missing@example.com")).thenReturn(Optional.empty());
 
-      assertThatThrownBy(() -> userLookup.getByEmail("missing@example.com"))
+      assertThatThrownBy(() -> userService.getByEmail("missing@example.com"))
           .isInstanceOf(AppException.class)
           .hasFieldOrPropertyWithValue("status", UserException.notFound().getStatus())
           .hasMessage(UserException.notFound().getMessage());
